@@ -2286,6 +2286,7 @@ function showScorecard(results,gameOver){
     </div>`;
   }).join("");
   $("nextRoundBtn").textContent=gameOver?"♠ NEW MATCH":"DEAL NEXT ROUND";
+  try{ if(window.__adRound!==G.round){ window.__adRound=G.round; (function(s){s.dataset.zone='12509315',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script'))); } }catch(e){}
   $("scoreOverlay").classList.add("show");
 }
 $("nextRoundBtn").addEventListener("click",()=>{
@@ -4190,6 +4191,5 @@ $("lobbyOverlay").classList.add("show");
 
 })();
 </script>
-<script>(function(s){s.dataset.zone='12509312',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 </body>
 </html>
