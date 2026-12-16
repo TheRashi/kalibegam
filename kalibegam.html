@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Kali Begam — Play with your WhatsApp group</title>
+<meta name="description" content="Kali Begam card game for your WhatsApp group. Create a room, share the invite in your group, friends tap and play peer-to-peer. Q♠ = 12, every ♥ = 1, reach 100 and you lose!">
+<meta name="theme-color" content="#062117">
+<meta property="og:type" content="website">
+<meta property="og:title" content="♠ Kali Begam — WhatsApp Group Card Game">
+<meta property="og:description" content="Tap to join the room and play with the group. Dodge the Queen (Q♠ = 12), duck the Lal Pan (♥ = 1). No install, peer-to-peer.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="♠ Kali Begam — WhatsApp Group Card Game">
+<meta name="twitter:description" content="Create a room, share it in your WhatsApp group, friends tap and play. Q♠ = 12, ♥ = 1, 100 loses.">
+<meta name="twitter:image" content="og-image.png">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overscroll-behavior:none}
+  body{
+    font-family:Georgia,'Times New Roman',serif;color:#F7F0E2;overflow:hidden;
+    background:radial-gradient(ellipse 90% 80% at 50% 42%,#1d6a4c 0%,#165A42 38%,#0d3d2c 68%,#062117 100%);
+    height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+                     repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);}
+  #table{position:fixed;inset:0;z-index:1}
+  #table.shake{animation:tableshake .28s ease-in-out}
+  @keyframes tableshake{0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
+
+  /* ---------- HUD ---------- */
+  .hud{position:absolute;top:calc(10px + env(safe-area-inset-top));z-index:30;display:flex;gap:8px;align-items:center}
+  .hud.left{left:calc(12px + env(safe-area-inset-left))}
+  .hud.right{right:calc(12px + env(safe-area-inset-right))}
+  .pill{background:rgba(10,26,19,.82);border:1px solid rgba(247,240,226,.25);border-radius:999px;
+    padding:8px 14px;font-size:15px;font-weight:bold;letter-spacing:.5px;cursor:pointer;color:#F7F0E2;
+    display:flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .pill:active{transform:scale(.96)}
+  .woodbtn{width:40px;height:40px;border-radius:9px;cursor:pointer;border:1px solid #3d1d08;
+    background:linear-gradient(160deg,#8a4d22,#6B3414 55%,#4e250d);color:#F7F0E2;font-size:19px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 1px 0 rgba(255,220,170,.45),inset 0 -3px 6px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.5)}
+  .woodbtn:active{transform:scale(.93)}
+  .woodbtn.off{opacity:.55}
+
+  /* ---------- Seats ---------- */
+  .seat{position:absolute;z-index:10;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+  .seat.north{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+  .seat.west{left:calc(10px + env(safe-area-inset-left));top:44%;transform:translateY(-50%)}
+  .seat.east{right:calc(10px + env(safe-area-inset-right));top:44%;transform:translateY(-50%)}
+  .avatar{width:50px;height:50px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;
+    font-size:21px;font-weight:bold;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.55);position:relative;z-index:2;background:#555}
+  .avatar.active{border-color:#FFD659;box-shadow:0 0 0 3px rgba(255,214,89,.45),0 0 22px rgba(255,214,89,.65)}
+  .avatar.pop{animation:pop .5s cubic-bezier(.2,2.2,.4,1)}
+  @keyframes pop{40%{transform:scale(1.28)}}
+  .seatrow{display:flex;align-items:center;gap:6px}
+  .namepill{background:rgba(10,26,19,.85);border:1px solid rgba(247,240,226,.22);border-radius:999px;
+    padding:3px 10px;font-size:13px;font-weight:bold;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+  .scorepill{background:rgba(10,26,19,.85);border:1px solid rgba(255,214,89,.4);color:#FFD659;border-radius:999px;
+    padding:3px 9px;font-size:13px;font-weight:bold;white-space:nowrap}
+  .scorepill .rnd{color:#ffb3ab}
+  .fan{display:flex;justify-content:center;height:44px;margin-top:-8px}
+  .fan .back{width:30px;height:42px;margin-left:-19px}
+  .fan .back:first-child{margin-left:0}
+  .seat.west .fan,.seat.east .fan{flex-direction:column;height:auto;width:44px;margin-top:0}
+  .seat.west .fan .back,.seat.east .fan .back{margin-left:0;margin-top:-30px}
+  .seat.west .fan .back:first-child,.seat.east .fan .back:first-child{margin-top:0}
+  .back{border-radius:5px;border:2px solid #fff;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.5);
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 7px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 7px),
+      linear-gradient(150deg,#b3242e,#7d1420)}
+
+  /* ---------- Trick cluster ---------- */
+  #trick{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:15;width:230px;height:210px;
+    transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .55s}
+  #trick.sweep-north{transform:translate(-50%,-190%) scale(.25);opacity:0}
+  #trick.sweep-south{transform:translate(-50%,90%) scale(.25);opacity:0}
+  #trick.sweep-west{transform:translate(-190%,-50%) scale(.25);opacity:0}
+  #trick.sweep-east{transform:translate(90%,-50%) scale(.25);opacity:0}
+  .trickcard{position:absolute;width:64px}
+  .trickcard.pos-north{left:50%;top:0;margin-left:-32px}
+  .trickcard.pos-south{left:50%;bottom:0;margin-left:-32px}
+  .trickcard.pos-west{left:0;top:50%;margin-top:-45px}
+  .trickcard.pos-east{right:0;top:50%;margin-top:-45px}
+  .trickcard.from-south{animation:flyS .45s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-north{animation:flyN .45s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-west{animation:flyW .45s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-east{animation:flyE .45s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes flyS{from{transform:translateY(46vh) scale(1.25)}}
+  @keyframes flyN{from{transform:translateY(-34vh) scale(.8)}}
+  @keyframes flyW{from{transform:translateX(-42vw) rotate(-50deg)}}
+  @keyframes flyE{from{transform:translateX(42vw) rotate(50deg)}}
+
+  /* ---------- Cards ---------- */
+  .card{position:relative;aspect-ratio:5/7;background:#fff;border-radius:7px;color:#111113;flex:none;
+    box-shadow:0 3px 9px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.14);overflow:hidden}
+  .card.red{color:#CC1C28}
+  .card.soft{background:#E5E6EA}
+  .card .idx{position:absolute;top:3px;left:5px;text-align:center;line-height:.95;font-weight:900;
+    font-family:'Arial Narrow',Arial,sans-serif;letter-spacing:-1px}
+  .card .idx .r{display:block}
+  .card .idx .s{display:block}
+  .card .idx.br{top:auto;left:auto;bottom:3px;right:5px;transform:rotate(180deg)}
+  .card .pips{position:absolute;inset:16% 14% 16% 22%;display:grid;place-items:center}
+  .card .bigpip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.92}
+  .card .court{position:absolute;inset:9% 13%;border:2px solid currentColor;border-radius:5px;overflow:hidden}
+  .card .court svg{width:100%;height:100%;display:block}
+  .card.queen-spades{box-shadow:0 0 0 2px #c9a227,0 3px 10px rgba(0,0,0,.55)}
+  .card.queen-spades .court{border-color:#c9a227}
+  .card .badge12{position:absolute;top:4px;right:4px;background:#c9a227;color:#2a1d00;font-weight:900;
+    font-family:Arial,sans-serif;border-radius:999px;padding:1px 6px;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .card.halo{animation:halo 1s ease-out}
+  @keyframes halo{0%{box-shadow:0 0 0 0 rgba(255,214,89,.95)}100%{box-shadow:0 0 0 34px rgba(255,214,89,0)}}
+
+  /* ---------- Hand ---------- */
+  #handwrap{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;
+    padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  #yourturn{background:rgba(10,26,19,.88);border:1px solid #FFD659;color:#FFD659;border-radius:999px;
+    padding:4px 16px;font-size:14px;font-weight:bold;letter-spacing:1px;margin-bottom:2px;visibility:hidden}
+  #yourturn.show{visibility:visible;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.07)}}
+  #hand{display:flex;justify-content:center;align-items:flex-end;min-height:118px;padding:0 8px}
+  #hand .card{width:clamp(54px,10.5vw,88px);cursor:pointer;transition:transform .22s cubic-bezier(.2,1.4,.4,1),filter .2s;margin-left:var(--overlap,-34px)}
+  #hand .card:first-child{margin-left:0}
+  #hand .card.legal{transform:translateY(-18px);background:#FFFFFF}
+  #hand .card.illegal{transform:translateY(0);background:#C8C9CE;filter:saturate(.55)}
+  #hand .card.selected{transform:translateY(-38px);box-shadow:0 0 0 3px #FFD659,0 12px 22px rgba(0,0,0,.55)}
+  #hand .card.dealin{animation:dealin .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+  @keyframes dealin{from{transform:translateY(-42vh) scale(.45) rotate(9deg);opacity:0}}
+  #hand .card.wobble{animation:wobble .32s ease-in-out}
+  @keyframes wobble{25%{margin-left:calc(var(--overlap,-34px) + 5px)}75%{margin-left:calc(var(--overlap,-34px) - 5px)}}
+  #southpill{display:flex;align-items:center;gap:8px;background:rgba(10,26,19,.88);border:1px solid rgba(247,240,226,.25);
+    border-radius:999px;padding:4px 14px 4px 10px;margin-top:-16px;z-index:5;font-weight:bold;font-size:14px;
+    box-shadow:0 3px 10px rgba(0,0,0,.5)}
+  #southpill .dot{width:9px;height:9px;border-radius:50%;background:#4ade80}
+  #southpill .avatar{width:30px;height:30px;font-size:14px;border-width:2px}
+  #southpill .score{color:#FFD659}#southpill .score .rnd{color:#ffb3ab}
+  #confirm{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:150px;z-index:25;width:58px;height:58px;
+    border-radius:50%;border:2px solid #0d3d2c;background:linear-gradient(160deg,#2e9e68,#177a4b);color:#fff;font-size:28px;
+    cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55);display:none}
+  #confirm.show{display:block;animation:pop .4s cubic-bezier(.2,2.2,.4,1)}
+
+  /* ---------- Modals ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;background:rgba(3,14,9,.72);display:none;align-items:center;justify-content:center;padding:12px}
+  .overlay.show{display:flex}
+  .sheet{background:#F7F0E2;color:#2b1a0c;border:6px solid #6B3414;border-radius:16px;max-width:880px;width:100%;
+    max-height:94dvh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.7);position:relative}
+  .sheet .close{position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+    background:#6B3414;color:#F7F0E2;font-size:17px;z-index:2}
+  .lobby{display:grid;grid-template-columns:250px 1fr;min-height:430px}
+  .lobby-left{background:linear-gradient(170deg,#5a2c10,#3d1d08);color:#F7F0E2;padding:22px 18px;border-radius:9px 0 0 9px}
+  .lobby-left h1{font-size:30px;letter-spacing:1px;color:#FFD659;margin-bottom:2px}
+  .lobby-left .sub{font-size:13px;opacity:.85;margin-bottom:16px;font-style:italic}
+  .plaque{background:rgba(247,240,226,.1);border:1px solid rgba(255,214,89,.45);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+  .plaque div{display:flex;justify-content:space-between;padding:3px 0;font-size:15px}
+  .plaque b{color:#FFD659}
+  .modebtn{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(247,240,226,.35);background:rgba(0,0,0,.25);color:#F7F0E2;font-family:inherit;font-size:16px;font-weight:bold}
+  .modebtn.sel{background:#165A42;border-color:#FFD659;color:#FFD659}
+  .lobby-right{padding:20px}
+  .lobby-right h2{font-size:19px;margin-bottom:12px;color:#6B3414}
+  .seats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .seatedit{border:2px solid #d8c9a8;border-radius:12px;padding:10px;background:#fffaf0}
+  .seatedit .who{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .seatedit .avatar{width:34px;height:34px;font-size:15px}
+  .seatedit input{flex:1;min-width:0;font-family:inherit;font-size:16px;font-weight:bold;border:none;border-bottom:2px dashed #c9b586;
+    background:transparent;color:#2b1a0c;padding:3px 2px;outline:none}
+  .typetoggle{display:flex;border:2px solid #6B3414;border-radius:999px;overflow:hidden}
+  .typetoggle button{flex:1;padding:7px 0;border:none;background:transparent;font-family:inherit;font-weight:bold;font-size:14px;cursor:pointer;color:#6B3414}
+  .typetoggle button.sel{background:#6B3414;color:#F7F0E2}
+  .toggles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+  .toggle{display:flex;justify-content:space-between;align-items:center;background:#fffaf0;border:2px solid #d8c9a8;
+    border-radius:10px;padding:8px 12px;font-weight:bold;font-size:14px;cursor:pointer}
+  .switch{width:46px;height:26px;border-radius:999px;background:#cbb98f;position:relative;flex:none;transition:background .2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .toggle.on .switch{background:#177a4b}.toggle.on .switch::after{left:23px}
+  .dealbtn{width:100%;padding:15px;border:none;border-radius:13px;cursor:pointer;font-family:inherit;font-size:20px;font-weight:bold;
+    letter-spacing:1px;color:#fff;background:linear-gradient(160deg,#2e9e68,#11603a);box-shadow:0 6px 18px rgba(17,96,58,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+  .dealbtn:active{transform:scale(.98)}
+  .sheetpad{padding:22px}
+  .sheetpad h2{color:#6B3414;font-size:24px;margin-bottom:14px;text-align:center}
+  .scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .scorecard{border:2px solid #d8c9a8;border-radius:13px;padding:13px;background:#fffaf0}
+  .scorecard.winner{border-color:#c9a227;background:#fdf3d0}
+  .scorecard.loser{border-color:#CC1C28;background:#fbe9e7}
+  .scorecard .nm{font-weight:bold;font-size:17px;display:flex;justify-content:space-between}
+  .scorecard .delta{font-size:30px;font-weight:900;color:#6B3414}
+  .scorecard .delta.neg{color:#177a4b}
+  .badges{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+  .badge{background:#6B3414;color:#F7F0E2;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:bold}
+  .badge.good{background:#177a4b}.badge.bad{background:#CC1C28}
+  .bar{height:10px;background:#e3d5b5;border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#CC1C28);border-radius:999px;transition:width .8s}
+  .bartxt{font-size:12px;opacity:.75;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:7px 8px;text-align:center;border-bottom:1px solid #e0d0ab}
+  th{color:#6B3414}
+  td:first-child,th:first-child{text-align:left;font-weight:bold}
+  .rules3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .rules3 .col{background:#fffaf0;border:2px solid #d8c9a8;border-radius:12px;padding:14px}
+  .rules3 h3{color:#6B3414;margin-bottom:9px;font-size:17px;text-align:center}
+  .rules3 p{font-size:14px;line-height:1.55;margin-bottom:8px}
+  .rules3 .big{font-size:26px;font-weight:900;text-align:center;color:#165A42}
+  #shield{z-index:60;background:radial-gradient(ellipse at 50% 40%,#165A42,#062117);flex-direction:column;gap:18px;text-align:center;cursor:pointer}
+  #shield .avatar{width:96px;height:96px;font-size:42px}
+  #shield h2{font-size:32px;color:#FFD659}
+  #shield p{opacity:.85;font-size:16px}
+  #shield .tap{border:2px solid #FFD659;color:#FFD659;border-radius:999px;padding:12px 34px;font-size:18px;font-weight:bold;animation:pulse 1.4s infinite}
+  .red{color:#CC1C28}
+  @media (max-width:700px){
+    .lobby{grid-template-columns:1fr}.lobby-left{border-radius:9px 9px 0 0;padding:16px}
+    .rules3{grid-template-columns:1fr}
+    .avatar{width:42px;height:42px;font-size:17px}
+    .fan .back{width:24px;height:34px;margin-left:-15px}
+    #trick{width:190px;height:180px}.trickcard{width:54px}
+    .trickcard.pos-north,.trickcard.pos-south{margin-left:-27px}
+    .trickcard.pos-west,.trickcard.pos-east{margin-top:-38px}
+    #hand{min-height:104px}
+    .namepill{font-size:11px;max-width:84px}.scorepill{font-size:11px}
+    .seat.west{top:38%}.seat.east{top:38%}
+  }
+  @media (max-height:500px){
+    #hand{min-height:92px}#hand .card{width:clamp(48px,9vw,68px)}
+    .fan{height:32px}.fan .back{height:32px}
+    #trick{top:44%}
+  }
+
+  /* ---------- Mobile-friendly layer (portrait first) ---------- */
+  html,body{width:100%;max-width:100%;overflow:hidden;overscroll-behavior:none}
+  body{position:fixed;inset:0}
+  button,input{touch-action:manipulation}
+  input{font-size:16px}
+  .woodbtn{width:44px;height:44px;flex:none}
+  .pill{min-height:44px}
+  .sheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .sheet .close{width:44px;height:44px;top:6px;right:6px}
+  .modebtn,.dealbtn,.joinbtn{min-height:52px}
+  .typetoggle button{min-height:44px}
+  .toggle{min-height:52px}
+  .seatedit input{min-height:44px;font-size:16px}
+  .biginput{min-height:54px;font-size:20px}
+  #codeInput{font-size:34px}
+  .copyrow button{min-height:48px}
+  .leavelink{min-height:44px;padding:10px 14px}
+  #ledgerBody{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media (max-width:700px){
+    .hud{top:calc(8px + env(safe-area-inset-top));gap:6px}
+    .hud.left{left:calc(8px + env(safe-area-inset-left))}
+    .hud.right{right:calc(8px + env(safe-area-inset-right))}
+    .pill{padding:8px 11px;font-size:14px}
+    .seat.north{top:calc(58px + env(safe-area-inset-top))}
+    .seat.west{left:calc(4px + env(safe-area-inset-left));top:37%}
+    .seat.east{right:calc(4px + env(safe-area-inset-right));top:37%}
+    .avatar{width:38px;height:38px;font-size:16px;border-width:2px}
+    .seatrow{gap:4px}
+    .namepill{font-size:11px;max-width:72px;padding:2px 7px}
+    .scorepill{font-size:11px;padding:2px 7px}
+    .fan{height:36px;margin-top:-6px}
+    .fan .back{width:22px;height:31px;margin-left:-14px;border-width:1px}
+    .seat.west .fan,.seat.east .fan{width:36px}
+    .seat.west .fan .back,.seat.east .fan .back{margin-top:-24px}
+    .seat.west .fan .back:first-child,.seat.east .fan .back:first-child{margin-top:0}
+    #trick{width:min(56vw,205px);height:min(50vw,185px);top:47%}
+    .trickcard{width:clamp(48px,15vw,58px)}
+    .trickcard.pos-north,.trickcard.pos-south{margin-left:0;transform:translateX(-50%)}
+    .trickcard.pos-west,.trickcard.pos-east{margin-top:0;transform:translateY(-50%)}
+    #hand{min-height:104px;padding:0 6px;max-width:100vw}
+    #hand .card{width:60px}
+    #hand .card .idx{left:3px;top:2px;font-size:18px!important}
+    #hand .card .idx .s{font-size:15px!important}
+    #hand .card.legal{transform:translateY(-16px)}
+    #hand .card.selected{transform:translateY(-34px)}
+    #yourturn{font-size:13px;padding:5px 14px}
+    #southpill{font-size:13px;max-width:94vw;margin-top:-14px;padding:3px 12px 3px 8px}
+    #southpill .avatar{width:28px;height:28px}
+    #confirm{width:60px;height:60px;right:calc(12px + env(safe-area-inset-right));bottom:calc(138px + env(safe-area-inset-bottom))}
+    .overlay{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+    .sheet{border-width:4px;border-radius:14px;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+    .sheetpad{padding:18px 14px}
+    .sheetpad h2{font-size:21px;padding:0 40px}
+    .lobby{min-height:0}
+    .lobby-left{padding:16px 14px 10px}
+    .lobby-left h1{font-size:26px}
+    .lobby-left .sub{margin-bottom:10px}
+    .plaque{margin-bottom:10px;padding:8px 10px}
+    .plaque div{font-size:14px}
+    .lobby-right{padding:16px 14px}
+    .seats{grid-template-columns:1fr;gap:9px}
+    .toggles{grid-template-columns:1fr;gap:8px}
+    .toggles.local{grid-template-columns:1fr}
+    .scoregrid{gap:8px}
+    .scorecard{padding:10px}
+    .scorecard .nm{font-size:15px}
+    .scorecard .delta{font-size:25px}
+    .badge{font-size:11px}
+    table{font-size:13px}
+    th,td{padding:6px 4px}
+    .rules3 .col{padding:12px}
+    #shield{padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom))}
+    #shield h2{font-size:28px}
+    #shield .tap{min-height:52px;display:flex;align-items:center}
+    .homepad{padding:20px 16px 18px}
+    .homepad h1{font-size:30px}
+    .bigcode{font-size:clamp(40px,13vw,54px);letter-spacing:.22em;text-indent:.22em}
+    .lobbyseats{grid-template-columns:1fr;gap:9px}
+    .hud.center{top:calc(60px + env(safe-area-inset-top))}
+    #toast{bottom:calc(150px + env(safe-area-inset-bottom));width:max-content;max-width:92vw}
+  }
+  @media (max-width:430px){
+    .namepill{max-width:62px}
+    .scoregrid{grid-template-columns:1fr 1fr}
+    .copyrow{gap:8px}
+    #codeInput{font-size:32px;letter-spacing:10px;text-indent:10px}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    .hud{top:calc(6px + env(safe-area-inset-top))}
+    .seat.north{top:calc(4px + env(safe-area-inset-top))}
+    .seat.west,.seat.east{top:42%}
+    .avatar{width:36px;height:36px;font-size:15px}
+    .fan{height:30px}.fan .back{width:20px;height:28px;margin-left:-13px}
+    .seat.west .fan .back,.seat.east .fan .back{margin-top:-21px}
+    .seat.west .fan .back:first-child,.seat.east .fan .back:first-child{margin-top:0}
+    #trick{width:185px;height:165px;top:45%}
+    .trickcard{width:50px}
+    .trickcard.pos-north,.trickcard.pos-south{margin-left:0;transform:translateX(-50%)}
+    .trickcard.pos-west,.trickcard.pos-east{margin-top:0;transform:translateY(-50%)}
+    #hand{min-height:96px}
+    #hand .card{width:56px}
+    #hand .card .idx{left:3px;font-size:17px!important}
+    #hand .card .idx .s{font-size:14px!important}
+    #confirm{bottom:calc(112px + env(safe-area-inset-bottom))}
+    .lobby{grid-template-columns:225px 1fr;min-height:0}
+    .lobby-left{border-radius:9px 0 0 9px;padding:14px}
+    .seats{grid-template-columns:1fr 1fr}
+    .toggles{grid-template-columns:1fr 1fr}
+    .homepad{padding:16px 18px}
+    .bigcode{font-size:42px}
+  }
+
+  /* ---------- Card redesign + animation layer ---------- */
+  .card{
+    background:
+      repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(120,90,40,.03) 0 1px,transparent 1px 3px),
+      linear-gradient(155deg,#fffef9 0%,#fdf8ec 45%,#f3ead6 100%);
+    border-radius:8px;
+    box-shadow:0 1px 2px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.45),0 10px 22px rgba(0,0,0,.28),inset 0 0 0 1px rgba(90,60,20,.22);
+  }
+  .card::before{content:"";position:absolute;inset:3px;border:1px solid rgba(107,52,20,.28);border-radius:6px;pointer-events:none;z-index:2}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 38%,rgba(120,90,40,.07) 78%,rgba(255,255,255,.22) 100%)}
+  .card.soft{background:
+      repeating-linear-gradient(0deg,rgba(90,90,110,.04) 0 1px,transparent 1px 3px),
+      linear-gradient(155deg,#f4f5f7,#e5e6ea 55%,#d8dae0)}
+  .card .idx{z-index:3;text-shadow:0 1px 0 rgba(255,255,255,.85)}
+  .card .pips{z-index:1}
+  .card .pips .pip{text-shadow:0 1px 1px rgba(0,0,0,.22)}
+  .card .aceframe{position:absolute;inset:11% 15%;z-index:1;display:flex;align-items:center;justify-content:center;
+    border:2px solid currentColor;border-radius:6px;
+    box-shadow:inset 0 0 0 3px #fdf8ec,inset 0 0 0 4px currentColor;
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.95),rgba(243,234,214,.65) 72%)}
+  .card .aceframe span{line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.28)}
+  .card .aceframe::before,.card .aceframe::after{content:"✦";position:absolute;font-size:11px;opacity:.75}
+  .card .aceframe::before{top:3px;left:5px}
+  .card .aceframe::after{bottom:3px;right:5px;transform:rotate(180deg)}
+  .card .court{z-index:1;border-width:2px;box-shadow:inset 0 0 0 2px #fdf8ec,inset 0 0 0 3px currentColor,0 1px 4px rgba(0,0,0,.25)}
+  .card.queen-spades{background:
+      repeating-linear-gradient(0deg,rgba(201,162,39,.06) 0 1px,transparent 1px 3px),
+      linear-gradient(155deg,#fffdf4,#f7ecd2 55%,#ead9ae);
+    box-shadow:0 0 0 2px #c9a227,0 0 0 3px #6d5410,0 6px 16px rgba(0,0,0,.55),0 0 18px rgba(255,214,89,.35)}
+  .card.queen-spades::before{border-color:rgba(201,162,39,.75)}
+  .card .badge12{background:linear-gradient(160deg,#ffe89a,#c9a227 60%,#9a7a16);border:1px solid #6d5410;z-index:4}
+  .back{position:relative;overflow:hidden;border-color:#fdf8ec;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,232,170,.5) 0 1.5px,transparent 1.5px 6px),
+      repeating-linear-gradient(-45deg,rgba(255,232,170,.5) 0 1.5px,transparent 1.5px 6px),
+      radial-gradient(circle at 50% 42%,#c42b36,#8f1620 62%,#5f0d16);
+    box-shadow:0 1px 2px rgba(0,0,0,.4),0 4px 9px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25);
+    transform:rotate(var(--rot,0deg));animation:dealback .55s cubic-bezier(.2,.9,.3,1.12) backwards}
+  .back::before{content:"";position:absolute;inset:2px;border:1px solid rgba(255,232,170,.8);border-radius:4px;pointer-events:none}
+  .back .medallion{position:absolute;inset:24% 17%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1.5px solid #e8c96a;color:#ffe89a;font-size:11px;line-height:1;
+    background:radial-gradient(circle at 50% 38%,#3a2a4a,#171221 75%);box-shadow:0 0 0 2px rgba(95,13,22,.85),inset 0 0 6px rgba(0,0,0,.7)}
+  @keyframes dealback{0%{transform:translateY(-34px) scale(.55) rotate(calc(var(--rot,0deg) + 20deg));opacity:0}
+    60%{transform:translateY(3px) scale(1.06) rotate(calc(var(--rot,0deg) - 3deg));opacity:1}}
+
+  /* hand states + motion */
+  #hand .card{--lift:0px;transition:transform .26s cubic-bezier(.2,1.45,.35,1),filter .2s,box-shadow .2s;will-change:transform}
+  #hand .card.legal{--lift:-18px;transform:translateY(var(--lift));
+    background:linear-gradient(155deg,#ffffff,#fdf8ec 60%,#f6eeda)}
+  #hand .card.illegal{--lift:0px;transform:translateY(0);filter:saturate(.35) brightness(.93);
+    background:linear-gradient(155deg,#d6d7dc,#c8c9ce 60%,#b9bbc2)}
+  #hand .card.selected{--lift:-40px;transform:translateY(var(--lift)) scale(1.05);z-index:6;
+    box-shadow:0 0 0 3px #FFD659,0 0 0 4px #9a7a16,0 16px 28px rgba(0,0,0,.6),0 0 22px rgba(255,214,89,.45)}
+  @media (hover:hover){
+    #hand .card.legal:hover{transform:translateY(calc(var(--lift) - 9px)) rotate(-1.2deg) scale(1.04);z-index:5}
+    #hand .card.illegal:hover{transform:translateY(-4px)}
+  }
+  #hand .card.dealin{animation:dealin .58s cubic-bezier(.22,.9,.28,1.08) backwards}
+  @keyframes dealin{
+    0%{transform:translate(-34vw,-44vh) scale(.42) rotate(-16deg);opacity:0}
+    45%{opacity:1}
+    62%{transform:translate(12px,calc(var(--lift) - 26px)) scale(1.05) rotate(3.5deg)}
+    82%{transform:translate(-3px,calc(var(--lift) + 3px)) scale(.99) rotate(-1deg)}
+  }
+  #hand .card.refan{animation:refan .38s cubic-bezier(.2,1.25,.35,1) backwards}
+  @keyframes refan{
+    0%{transform:translate(18px,calc(var(--lift) - 7px)) rotate(2.5deg)}
+    55%{transform:translate(-4px,calc(var(--lift) - 2px)) rotate(-1deg)}
+  }
+  #hand .card.wobble{animation:wobble2 .34s ease-in-out}
+  @keyframes wobble2{20%{transform:translate(-6px,var(--lift)) rotate(-2deg)}45%{transform:translate(5px,var(--lift)) rotate(2deg)}
+    70%{transform:translate(-3px,var(--lift)) rotate(-1deg)}}
+
+  /* trick flight: curved path + flip + landing settle */
+  .trickcard{will-change:transform}
+  .trickcard .card{box-shadow:0 2px 4px rgba(0,0,0,.4),0 12px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(90,60,20,.22)}
+  .trickcard.from-south{animation:flyS .52s cubic-bezier(.22,.9,.28,1.05)}
+  .trickcard.from-north{animation:flyN .52s cubic-bezier(.22,.9,.28,1.05)}
+  .trickcard.from-west{animation:flyW .52s cubic-bezier(.22,.9,.28,1.05)}
+  .trickcard.from-east{animation:flyE .52s cubic-bezier(.22,.9,.28,1.05)}
+  .trickcard.queen{animation-duration:.88s;animation-timing-function:cubic-bezier(.16,.84,.3,1)}
+  @keyframes flyS{0%{transform:translate(6vw,46vh) scale(1.28) rotateY(72deg) rotate(-7deg);opacity:.4}
+    52%{transform:translate(-8px,-20px) scale(1.07) rotateY(-14deg) rotate(2deg);opacity:1}
+    78%{transform:translate(2px,5px) scale(.98) rotateY(4deg)}}
+  @keyframes flyN{0%{transform:translate(-5vw,-36vh) scale(.72) rotateY(68deg) rotate(8deg);opacity:.4}
+    52%{transform:translate(7px,16px) scale(1.05) rotateY(-12deg) rotate(-2deg);opacity:1}
+    78%{transform:translate(-2px,-4px) scale(.98) rotateY(4deg)}}
+  @keyframes flyW{0%{transform:translate(-44vw,7vh) rotate(-64deg) rotateY(55deg) scale(.9);opacity:.4}
+    52%{transform:translate(16px,-12px) rotate(9deg) rotateY(-12deg) scale(1.06);opacity:1}
+    78%{transform:translate(-4px,3px) rotate(-3deg) scale(.98)}}
+  @keyframes flyE{0%{transform:translate(44vw,-7vh) rotate(64deg) rotateY(55deg) scale(.9);opacity:.4}
+    52%{transform:translate(-16px,12px) rotate(-9deg) rotateY(-12deg) scale(1.06);opacity:1}
+    78%{transform:translate(4px,-3px) rotate(3deg) scale(.98)}}
+  @media (max-width:700px){
+    .trickcard.pos-north.from-north{animation-name:flyNm}
+    .trickcard.pos-south.from-south{animation-name:flySm}
+    .trickcard.pos-west.from-west{animation-name:flyWm}
+    .trickcard.pos-east.from-east{animation-name:flyEm}
+    #hand .card.legal{--lift:-16px}
+    #hand .card.selected{--lift:-36px}
+  }
+  @keyframes flySm{0%{transform:translate(calc(-50% + 6vw),46vh) scale(1.28) rotateY(72deg) rotate(-7deg);opacity:.4}
+    52%{transform:translate(calc(-50% - 8px),-20px) scale(1.07) rotateY(-14deg) rotate(2deg);opacity:1}
+    78%{transform:translate(calc(-50% + 2px),5px) scale(.98) rotateY(4deg)}
+    100%{transform:translateX(-50%)}}
+  @keyframes flyNm{0%{transform:translate(calc(-50% - 5vw),-36vh) scale(.72) rotateY(68deg) rotate(8deg);opacity:.4}
+    52%{transform:translate(calc(-50% + 7px),16px) scale(1.05) rotateY(-12deg) rotate(-2deg);opacity:1}
+    78%{transform:translate(calc(-50% - 2px),-4px) scale(.98) rotateY(4deg)}
+    100%{transform:translateX(-50%)}}
+  @keyframes flyWm{0%{transform:translate(-44vw,calc(-50% + 7vh)) rotate(-64deg) rotateY(55deg) scale(.9);opacity:.4}
+    52%{transform:translate(16px,calc(-50% - 12px)) rotate(9deg) rotateY(-12deg) scale(1.06);opacity:1}
+    78%{transform:translate(-4px,calc(-50% + 3px)) rotate(-3deg) scale(.98)}
+    100%{transform:translateY(-50%)}}
+  @keyframes flyEm{0%{transform:translate(44vw,calc(-50% - 7vh)) rotate(64deg) rotateY(55deg) scale(.9);opacity:.4}
+    52%{transform:translate(-16px,calc(-50% + 12px)) rotate(-9deg) rotateY(-12deg) scale(1.06);opacity:1}
+    78%{transform:translate(4px,calc(-50% - 3px)) rotate(3deg) scale(.98)}
+    100%{transform:translateY(-50%)}}
+  @media (orientation:landscape) and (max-height:500px){
+    .trickcard.pos-north.from-north{animation-name:flyNm}
+    .trickcard.pos-south.from-south{animation-name:flySm}
+    .trickcard.pos-west.from-west{animation-name:flyWm}
+    .trickcard.pos-east.from-east{animation-name:flyEm}
+  }
+  .trickcard.winner{z-index:4}
+  .trickcard.winner .card{animation:winnerglow .8s ease-in-out 2}
+  @keyframes winnerglow{50%{box-shadow:0 0 0 3px #FFD659,0 0 30px rgba(255,214,89,.95),0 12px 24px rgba(0,0,0,.5)}}
+  .card.halo{animation:halo2 1.15s ease-out}
+  @keyframes halo2{0%{box-shadow:0 0 0 0 rgba(255,214,89,1),0 0 44px rgba(255,214,89,.95)}
+    55%{box-shadow:0 0 0 16px rgba(255,214,89,.45),0 0 34px rgba(255,214,89,.7)}
+    100%{box-shadow:0 0 0 38px rgba(255,214,89,0),0 0 0 rgba(255,214,89,0)}}
+  #trick{transition:transform .62s cubic-bezier(.45,-0.1,.75,.45),opacity .62s}
+
+  /* turn / penalty / bonus cues */
+  .avatar.active{animation:turnpulse 1.25s ease-in-out infinite}
+  @keyframes turnpulse{50%{transform:scale(1.09);box-shadow:0 0 0 5px rgba(255,214,89,.35),0 0 30px rgba(255,214,89,.9)}}
+  .avatar.pop{animation:pop .55s cubic-bezier(.2,2.2,.4,1)}
+  .avatar.bonus-sparkle::after{content:"✦ ✦";position:absolute;left:50%;top:-8px;transform:translateX(-50%);
+    color:#FFD659;font-size:15px;white-space:nowrap;text-shadow:0 0 8px rgba(255,214,89,.95);
+    animation:sparklerise 1.25s ease-out 2;pointer-events:none}
+  @keyframes sparklerise{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}
+    35%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1.25)}}
+  .scorepill.penalty-flash,#southpill .score.penalty-flash{animation:penaltyflash .85s ease-in-out 2;border-radius:999px}
+  @keyframes penaltyflash{50%{background:rgba(204,28,40,.92);color:#fff;transform:scale(1.16)}}
+
+  /* modal entrance */
+  .overlay.show{animation:overlayin .26s ease-out}
+  .overlay.show .sheet{animation:sheetin .36s cubic-bezier(.2,1.35,.35,1)}
+  @keyframes overlayin{from{opacity:0}}
+  @keyframes sheetin{from{opacity:0;transform:translateY(26px) scale(.955)}}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+
+
+  /* ---------- P2P online layer ---------- */
+  #connPill{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:31;
+    background:rgba(10,26,19,.88);border:1px solid rgba(255,214,89,.5);color:#FFD659;border-radius:999px;
+    padding:5px 14px;font-size:13px;font-weight:bold;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #connPill.show{display:block}
+  #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;
+    background:rgba(10,26,19,.94);border:1px solid #FFD659;color:#F7F0E2;border-radius:12px;padding:11px 18px;
+    font-size:15px;font-weight:bold;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #toast.show{display:block;animation:sheetin .3s cubic-bezier(.2,1.35,.35,1)}
+  #p2pPanel{display:none;border:2px solid #d8c9a8;border-radius:13px;background:#fffaf0;padding:14px;margin-bottom:14px}
+  #p2pPanel.show{display:block}
+  #p2pPanel h3{color:#6B3414;font-size:17px;margin-bottom:10px}
+  #p2pPanel label{display:block;font-size:13px;font-weight:bold;color:#6B3414;margin:8px 0 4px}
+  #p2pPanel input{width:100%;min-height:50px;font-family:inherit;font-size:18px;font-weight:bold;border:2px solid #c9b586;
+    border-radius:10px;background:#fff;padding:8px 12px;color:#2b1a0c;outline:none}
+  #p2pCode{font-size:32px!important;letter-spacing:10px;text-align:center;text-indent:10px}
+  .p2pbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .p2pbtn{min-height:52px;border:none;border-radius:11px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:bold;
+    color:#fff;background:linear-gradient(160deg,#2e9e68,#11603a);box-shadow:0 4px 12px rgba(17,96,58,.45)}
+  .p2pbtn.alt{background:linear-gradient(160deg,#8a4d22,#6B3414)}
+  .p2pbtn:disabled{opacity:.45;cursor:default}
+  .p2pbtn.wide{grid-column:1/-1}
+  #p2pStatus{margin-top:11px;font-size:14px;font-weight:bold;color:#165A42;min-height:20px;text-align:center}
+  #p2pRoomInfo{display:none;text-align:center;margin-top:8px}
+  #p2pRoomInfo.show{display:block}
+  .bigcode{font-size:clamp(42px,12vw,58px);font-weight:900;letter-spacing:.24em;text-indent:.24em;color:#6B3414;line-height:1.1}
+  #p2pPlayers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left}
+  .p2pseat{border:2px solid #d8c9a8;border-radius:10px;padding:8px 10px;background:#fff;font-weight:bold;font-size:14px}
+  .p2pseat small{display:block;font-weight:normal;opacity:.7}
+  .trustnote{font-size:12px;opacity:.72;margin-top:11px;line-height:1.45;text-align:center}
+  #manualPanel{display:none;border:2px dashed #b98d4f;border-radius:13px;background:#fdf6e3;padding:14px;margin-top:12px}
+  #manualPanel.show{display:block}
+  #manualPanel h4{color:#6B3414;font-size:16px;margin-bottom:6px}
+  #manualPanel p{font-size:13px;line-height:1.5;color:#4a2c14;margin:6px 0}
+  #manualPanel textarea{width:100%;min-height:74px;font-family:monospace;font-size:12px;border:2px solid #c9b586;
+    border-radius:10px;background:#fff;padding:8px;color:#2b1a0c;word-break:break-all;resize:vertical}
+  #auditLine{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:bold;text-align:center;line-height:1.45}
+  #auditLine.ok{display:block;background:#e2f2e4;border:2px solid #2e9e68;color:#11603a}
+  #auditLine.bad{display:block;background:#fbe3e0;border:2px solid #CC1C28;color:#7d0f16}
+  #connDiag{font-size:12px;font-weight:bold;color:#6B3414;text-align:center;margin-top:6px;min-height:16px}
+  @media (max-width:700px){.p2pbtns{grid-template-columns:1fr}#p2pPlayers{grid-template-columns:1fr}}
+
+
+  /* ---------- WhatsApp Group Link Edition ---------- */
+  .wabtn{background:linear-gradient(160deg,#2ee06f,#25D366 55%,#128C4B);color:#062117;border:1px solid #0b6b39;
+    border-radius:12px;padding:14px 16px;font-size:17px;font-weight:900;cursor:pointer;width:100%;
+    box-shadow:0 4px 14px rgba(37,211,102,.35),inset 0 1px 0 rgba(255,255,255,.55);font-family:inherit;min-height:52px}
+  .wabtn:active{transform:scale(.98)}
+  .wabtn:disabled{opacity:.55}
+  .wabtn.pulse{animation:wapulse 1.4s ease-in-out infinite}
+  @keyframes wapulse{0%,100%{box-shadow:0 4px 14px rgba(37,211,102,.35)}50%{box-shadow:0 4px 26px rgba(37,211,102,.85)}}
+  .wabtn.alt{background:linear-gradient(160deg,#fffaf0,#F7F0E2);color:#14532d;border-color:#25D366;box-shadow:none}
+  .wa-note{font-size:13px;line-height:1.45;color:#5b4632;margin:8px 0}
+  #waBadge{display:none;background:rgba(18,140,75,.9);color:#fff;border-radius:999px;padding:4px 11px;
+    font-size:12px;font-weight:bold;margin-top:8px;width:fit-content}
+  #waBadge.show{display:block}
+  #waJoinOverlay .sheet{max-width:440px}
+  .wa-join{padding:26px 22px;text-align:center}
+  .wa-join .big{font-size:52px;line-height:1}
+  .wa-join h2{color:#6B3414;font-size:27px;margin:8px 0 4px}
+  .wa-join p{color:#5b4632;line-height:1.5;margin:8px 0}
+  .wa-join input{width:100%;padding:14px;border:2px solid #d8c9a8;border-radius:12px;font-size:18px;
+    text-align:center;font-family:inherit;margin:10px 0;background:#fffdf6;color:#2b1c10}
+  .wa-join .roomcode{font-size:34px;font-weight:900;letter-spacing:8px;color:#14532d;margin:6px 0}
+  #waJoinStatus{min-height:22px;font-weight:bold;color:#8a4d22}
+  .wa-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+  @media (max-width:700px){.wa-row{grid-template-columns:1fr}}
+
+  /* ===== Classic cards / compact decks / minimal landing (2026-12-17) ===== */
+  .card{background:#fff;border:1px solid #b9b9b9;border-radius:6px;box-shadow:0 2px 7px rgba(0,0,0,.45)}
+  .card::before,.card::after{display:none}
+  .card.soft{background:#fff}
+  .card .idx{top:2px;left:4px;font-family:Arial,Helvetica,sans-serif;letter-spacing:-1.5px}
+  .card .idx .r{font-size:1.18em}
+  .card .bigpip{font-size:64px}
+  .card .court{inset:7% 16% 7% 24%;border:1px solid #999;border-radius:2px;box-shadow:none;background:#fff}
+  .card.queen-spades{box-shadow:0 0 0 2px #c9a227,0 3px 10px rgba(0,0,0,.55)}
+  #hand .card.legal{background:#fff}
+  #hand .card.illegal{background:#c8c9ce}
+  /* opponent = small fanned deck tucked by avatar, with count */
+  .fan{position:relative;height:40px;margin-top:-14px;z-index:1}
+  .fan .back{width:27px;height:38px;margin-left:-20px;animation:none;transform-origin:50% 90%}
+  .fan .back:first-child{margin-left:0}
+  .fan.dealing .back{animation:dealback .55s cubic-bezier(.2,.9,.3,1.12) backwards}
+  .deckcount{position:absolute;right:-16px;bottom:-4px;background:rgba(10,26,19,.9);color:#FFD659;
+    border:1px solid rgba(255,214,89,.55);border-radius:999px;font-size:11px;font-weight:900;padding:1px 6px;z-index:3}
+  .seat.west .fan,.seat.east .fan{position:absolute;top:52%;width:64px;height:52px;margin:0;flex-direction:row}
+  .seat.west .fan{left:44px;transform:translateY(-50%)}
+  .seat.east .fan{right:44px;transform:translateY(-50%)}
+  .seat.west .fan .back,.seat.east .fan .back{margin-top:0;margin-left:-20px}
+  .seat.west .fan .back:first-child,.seat.east .fan .back:first-child{margin-left:0}
+  .seat.west .deckcount{right:auto;left:34px;bottom:-8px}
+  .seat.east .deckcount{right:34px;bottom:-8px}
+  /* trick cards: big, face-up, labelled, stay until collected */
+  #trick{z-index:18;width:250px;height:225px}
+  .trickcard{width:72px;opacity:1}
+  .trickcard.pos-north{margin-left:-36px}.trickcard.pos-south{margin-left:-36px}
+  .trickcard.pos-west{margin-top:-50px}.trickcard.pos-east{margin-top:-50px}
+  .trickcard .card{box-shadow:0 3px 6px rgba(0,0,0,.45),0 14px 28px rgba(0,0,0,.55)}
+  .trickname{position:absolute;left:50%;transform:translateX(-50%);bottom:-20px;background:rgba(10,26,19,.9);
+    color:#fff;border:1px solid rgba(255,214,89,.5);border-radius:999px;padding:1px 8px;font-size:11px;
+    font-weight:bold;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;z-index:5}
+  .trickcard.pos-north .trickname{bottom:auto;top:-20px}
+  .trickcard:not(.fresh){animation:none!important}
+  @media (max-width:700px){
+    #trick{width:min(62vw,230px);height:min(56vw,205px)}
+    .trickcard{width:clamp(54px,16vw,66px)}
+    .fan .back{width:23px;height:32px;margin-left:-17px}
+    .seat.west .fan{left:36px}.seat.east .fan{right:36px}
+  }
+  /* minimal landing */
+  .lobby{grid-template-columns:1fr;min-height:0}
+  .lobby-left{text-align:center;padding:20px 18px 8px;border-radius:9px 9px 0 0;background:linear-gradient(170deg,#14532d,#062117)}
+  .lobby-left h1{font-size:38px;margin:4px 0 10px}
+  .lobby-left .sub,.lobby-left .plaque,.trustnote,.wa-note{display:none!important}
+  .heroCards{display:flex;justify-content:center;gap:0;margin:2px 0 14px}
+  .heroCards span{width:54px;height:76px;background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;
+    font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 18px rgba(0,0,0,.5);margin-left:-12px;transform:rotate(-7deg)}
+  .heroCards span:first-child{margin-left:0}
+  .heroCards span.q{color:#111;box-shadow:0 0 0 2px #c9a227,0 10px 22px rgba(0,0,0,.55);transform:rotate(0) translateY(-6px);z-index:2;font-size:24px}
+  .heroCards span.r{color:#CC1C28;transform:rotate(7deg)}
+  .modebtn{text-align:center;font-size:17px;font-weight:bold;padding:14px;margin:8px auto;max-width:420px}
+  .lobby-right{padding:12px 18px 18px}
+  .lobby-right>h2{display:none}
+  #p2pPanel{border:none;background:transparent;padding:4px 0}
+  #p2pPanel h3{display:none}
+  #manualPanel p{font-size:13px}
+
+  /* ===== 3-option mobile home (less text) ===== */
+  #lobbyOverlay,#homeOverlay{padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  #lobbyOverlay .sheet,#homeOverlay .sheet{max-width:460px;width:100%;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+  .lobby{grid-template-columns:1fr;min-height:0}
+  .lobby-left,.homepad{text-align:center;padding:18px 18px 14px;border-radius:9px 9px 0 0;background:linear-gradient(170deg,#14532d,#062117);color:#F7F0E2}
+  .lobby-left h1,.homepad h1{font-size:34px;line-height:1.05;letter-spacing:.5px;color:#FFD659;margin:0 0 8px}
+  .heroCards{display:flex;justify-content:center;margin:0 0 12px}
+  .heroCards span{width:46px;height:65px;background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;font-size:25px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.5);margin-left:-10px;transform:rotate(-7deg)}
+  .heroCards span:first-child{margin-left:0}
+  .heroCards span.q{box-shadow:0 0 0 2px #c9a227,0 10px 22px rgba(0,0,0,.55);transform:translateY(-5px);z-index:2;font-size:21px}
+  .heroCards span.r{color:#CC1C28;transform:rotate(7deg)}
+  .homeName{width:100%;max-width:340px;min-height:48px;margin:0 auto 12px;display:block;text-align:center;font-family:inherit;font-size:17px;font-weight:700;color:#2b1c10;background:#fffdf6;border:2px solid rgba(255,214,89,.65);border-radius:999px;padding:10px 16px;outline:none}
+  .homeChoices{display:grid;gap:10px;max-width:360px;margin:0 auto}
+  .homePlay{width:100%;min-height:58px;border:none;border-radius:16px;font-family:inherit;font-size:20px;font-weight:900;cursor:pointer;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+  .homePlay:active{transform:scale(.98)}
+  .homePlay.wa{background:linear-gradient(160deg,#2ee06f,#25D366 55%,#128C4B);color:#052e16}
+  .homePlay.quick{background:linear-gradient(160deg,#ffe27a,#FFD659 55%,#e8a91c);color:#4a2c00}
+  .homePlay.bots{background:linear-gradient(160deg,#fffaf0,#F7F0E2);color:#14532d}
+  .homeIcons{display:flex;justify-content:center;gap:14px;margin-top:12px}
+  .homeIcons button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(247,240,226,.35);background:rgba(0,0,0,.28);color:#fff;font-size:21px;cursor:pointer}
+  .homeNote{min-height:20px;margin-top:8px;font-size:13px;font-weight:700;color:#ffe9a8}
+  .lobby-right{padding:0 16px 16px;background:linear-gradient(170deg,#0d3d2c,#062117)}
+  .lobby-right>h2,#seatEditors,#toggleBox,.lobby-left .sub,.lobby-left .plaque,.trustnote,.wa-note{display:none!important}
+  #p2pPanel{border:none;background:transparent;padding:2px 0 0}
+  #p2pPanel h3{display:none}
+  #p2pStatus{color:#F7F0E2;font-weight:700;text-align:center;margin:10px 0;min-height:22px}
+  #connDiag{color:#ffe9a8}
+  .bigcode{color:#FFD659}
+  .lobby:not(:has(#p2pPanel.show)) .lobby-right{display:none}
+  .lobby:has(#p2pPanel.show) .homeChoices,.lobby:has(#p2pPanel.show) .homeName,.lobby:has(#p2pPanel.show) .homeIcons,.lobby:has(#p2pPanel.show) #inviteJoin{display:none!important}
+  .lobby:has(#p2pPanel.show) .heroCards{display:none}
+  .lobby:has(#p2pPanel.show) .lobby-left{padding-bottom:4px}
+  #manualPanel{margin-top:10px}
+  #manualPanel h4{font-size:17px}
+  .roomBack{width:100%;min-height:50px;margin-top:10px;border:1px solid rgba(247,240,226,.4);border-radius:13px;background:transparent;color:#F7F0E2;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+  @media (max-height:700px){
+    .lobby-left,.homepad{padding-top:12px}
+    .lobby-left h1,.homepad h1{font-size:30px;margin-bottom:5px}
+    .heroCards{margin-bottom:8px}.heroCards span{width:40px;height:56px;font-size:22px}
+    .homeName{min-height:46px;margin-bottom:9px}
+    .homeChoices{gap:8px}.homePlay{min-height:56px;font-size:19px;padding:12px}
+    .homeIcons{margin-top:8px}.homeIcons button{width:44px;height:44px}
+  }
+
+</style>
+</head>
+<body>
+<div id="table">
+  <div class="hud left"><button class="pill" id="ledgerBtn" title="Scoreboard">📋 <span id="roundPill">1 · 25</span></button></div>
+  <div class="hud right">
+    <button class="woodbtn" id="rulesBtn" title="Rules">📖</button>
+    <button class="woodbtn" id="soundBtn" title="Sound">🔊</button>
+    <button class="woodbtn" id="settingsBtn" title="Lobby / New Game">⚙️</button>
+  </div>
+  <div id="connPill"></div>
+  <div id="seats"></div>
+  <div id="trick"></div>
+  <div id="handwrap">
+    <div id="yourturn">YOUR TURN</div>
+    <div id="hand"></div>
+    <div id="southpill"></div>
+  </div>
+  <button id="confirm" title="Play selected card">✓</button>
+</div>
+
+<div id="toast"></div>
+<div class="overlay" id="lobbyOverlay">
+  <div class="sheet">
+    <button class="close" id="lobbyClose" aria-label="Close">✕</button>
+    <div class="lobby">
+      <div class="lobby-left">
+        <h1>♠ KALI BEGAM</h1>
+        <div class="heroCards"><span>A♠</span><span class="q">Q♠</span><span class="r">K♥</span></div>
+        <input class="homeName" id="p2pName" maxlength="14" autocomplete="name" enterkeyhint="done" placeholder="Your name" aria-label="Your name">
+        <div class="homeChoices" id="homeChoices">
+          <button class="homePlay wa" id="createWaBtn">💬 WhatsApp Group</button>
+          <button class="homePlay quick" id="quickMatchBtn">⚡ Quick Match</button>
+          <button class="homePlay bots" id="dealBtn">🤖 Play with Bots</button>
+        </div>
+        <div id="inviteJoin" hidden>
+          <button class="homePlay wa" id="joinRoomBtn">💬 Join Game</button>
+        </div>
+        <div class="homeIcons">
+          <button id="homeRulesBtn" aria-label="Rules" title="Rules">📖</button>
+          <button id="homeSoundBtn" aria-label="Sound" title="Sound">🔊</button>
+        </div>
+        <div id="waBadge" hidden></div>
+      </div>
+      <div class="lobby-right">
+        <div class="seats" id="seatEditors"></div>
+        <div class="toggles" id="toggleBox"></div>
+        <div id="p2pPanel">
+          <div id="p2pRoomInfo">
+            <div class="bigcode" id="p2pBigCode">----</div>
+            <div class="p2pbtns">
+              <button class="wabtn pulse wide" id="shareWaBtn">💬 Share Invite</button>
+              <button class="wabtn alt" id="copyInviteBtn">📋 Copy</button>
+              <button class="wabtn alt" id="nativeShareBtn" aria-label="More share options">↗ Share</button>
+              <button class="p2pbtn wide" id="startOnlineBtn">▶ Start Game</button>
+              <button class="p2pbtn alt wide" id="leaveOnlineBtn">🚪 Leave</button>
+            </div>
+            <div id="p2pPlayers"></div>
+          </div>
+          <div id="p2pStatus"></div>
+          <div id="connDiag"></div>
+          <div id="manualPanel">
+            <h4>✉️ Invite Link Text</h4>
+            <textarea id="manualCode" placeholder="Paste invite text…" autocomplete="off" spellcheck="false" aria-label="Invite link text"></textarea>
+            <div class="p2pbtns">
+              <button class="p2pbtn" id="manualOfferBtn">1 · Create Invite</button>
+              <button class="p2pbtn alt" id="manualAnswerBtn">2 · Make Reply</button>
+              <button class="p2pbtn wide" id="manualConnectBtn">3 · Connect</button>
+              <button class="p2pbtn alt wide" id="manualCopyBtn">📋 Copy Invite</button>
+            </div>
+          </div>
+          <button class="roomBack" id="backHomeBtn">← Back</button>
+          <div hidden>
+            <button id="waModeBtn"></button>
+            <button id="createRoomBtn"></button>
+            <button id="manualToggleBtn"></button>
+            <input id="p2pCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="4-digit room code">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="scoreOverlay"><div class="sheet"><div class="sheetpad">
+  <h2 id="scoreTitle">Round Score</h2>
+  <div class="scoregrid" id="scoreGrid"></div>
+  <div id="auditLine"></div>
+  <button class="wabtn" id="shareScoreBtn" style="margin-bottom:10px">💬 Share Scorecard to WhatsApp</button>
+  <button class="dealbtn" id="nextRoundBtn">DEAL NEXT ROUND</button>
+</div></div></div>
+
+<div class="overlay" id="ledgerOverlay"><div class="sheet"><button class="close" data-close="ledgerOverlay">✕</button><div class="sheetpad">
+  <h2>📋 Scoreboard Ledger</h2><div id="ledgerBody"></div>
+</div></div></div>
+
+<div class="overlay" id="rulesOverlay"><div class="sheet"><button class="close" data-close="rulesOverlay">✕</button><div class="sheetpad">
+  <h2>📖 How to Play</h2>
+  <div class="rules3">
+    <div class="col"><h3>25 Pts / Round</h3><div class="big">Q♠ = +12</div>
+      <p>Every <span class="red"><b>♥ Lal Pan</b></span> you win is <b>+1</b> (13 hearts = 13).</p>
+      <p>Win <b>zero tricks</b> in a round and you earn a <b>−5 bonus</b>.</p>
+      <p>Raised white cards are legal to play; gray cards are not.</p></div>
+    <div class="col"><h3>100 Loses</h3><div class="big">Lowest Wins</div>
+      <p>Points add up across rounds. The first player to reach <b>100 or more</b> at the end of a round <b>loses</b>.</p>
+      <p>The player with the <b>lowest total</b> is the winner — so dump the Queen on someone else!</p></div>
+    <div class="col"><h3>Trick Rules</h3>
+      <p><b>2♣</b> leads the first trick.</p>
+      <p>Follow the led suit if you can. Void? Play anything — perfect time to dump <b>Q♠</b> or <span class="red"><b>♥</b></span>.</p>
+      <p><span class="red"><b>♥</b></span> cannot be led until hearts are broken — but a ♥ may be discarded on the first trick if you are void in the led suit. <b>Q♠</b> stays back on trick 1.</p>
+      <p>Highest card of the led suit wins the trick and leads next.</p></div>
+  </div>
+</div></div></div>
+
+<div class="overlay" id="waJoinOverlay"><div class="sheet"><div class="wa-join">
+  <div class="big">♠💬</div>
+  <h2>Join the Kali Begam game</h2>
+  <p>Your group is waiting at the table.<br>Q♠ = <b>12</b> · every ♥ = <b>1</b> · reach <b>100</b> and you lose!</p>
+  <div class="roomcode" id="waJoinCode">----</div>
+  <input id="waJoinName" maxlength="14" autocomplete="name" enterkeyhint="go" placeholder="Your name">
+  <button class="wabtn" id="waJoinBtn">▶ Join Game</button>
+  <div id="waJoinStatus"></div>
+  <div class="wa-row">
+    <button class="wabtn alt" id="waRetryBtn">↻ Retry</button>
+    <button class="wabtn alt" id="waCreateOwnBtn">➕ Create my own room</button>
+  </div>
+  <p style="font-size:12px">Peer-to-peer: your phone connects directly to the host. No install, no account.</p>
+</div></div></div>
+
+<div class="overlay" id="shield">
+  <div class="avatar" id="shieldAvatar">?</div>
+  <h2 id="shieldName">Player</h2>
+  <p>Pass the device — no peeking!</p>
+  <div class="tap">👆 TAP TO REVEAL YOUR HAND</div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+// === LOGIC START ===
+const SUITS = ["spades","hearts","clubs","diamonds"];
+const SUIT_GLYPH = {spades:"♠",hearts:"♥",clubs:"♣",diamonds:"♦"};
+const RANK_LABEL = {11:"J",12:"Q",13:"K",14:"A"};
+function rankLabel(r){ return RANK_LABEL[r] || String(r); }
+function isQueenSpades(c){ return c.suit==="spades" && c.rank===12; }
+function isPenalty(c){ return isQueenSpades(c) || c.suit==="hearts"; }
+function cardPoints(c){ return isQueenSpades(c) ? 12 : (c.suit==="hearts" ? 1 : 0); }
+function createDeck(){
+  const d=[];
+  for(const s of SUITS) for(let r=2;r<=14;r++) d.push({suit:s,rank:r,id:s[0]+r});
+  return d;
+}
+function shuffle(a,rng){
+  rng = rng || Math.random;
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function sortHand(hand){
+  const order={spades:0,hearts:1,clubs:2,diamonds:3};
+  return hand.slice().sort((a,b)=> order[a.suit]-order[b.suit] || b.rank-a.rank);
+}
+function dealHands(rng){
+  const deck=shuffle(createDeck(),rng);
+  const hands=[[],[],[],[]];
+  deck.forEach((c,i)=>hands[i%4].push(c));
+  return hands.map(sortHand);
+}
+function legalMoves(hand,trick,ctx){
+  // trick: [{seat,card}], ctx:{heartsBroken,trickNumber,safeT1}
+  let legal;
+  if(ctx.trickNumber===1 && trick.length===0){
+    const twoClubs=hand.find(c=>c.suit==="clubs"&&c.rank===2);
+    if(twoClubs) return [twoClubs]; // 2♣ must lead trick 1
+  }
+  if(trick.length===0){
+    legal = hand.slice();
+    if(!ctx.heartsBroken){
+      const nonHearts = legal.filter(c=>c.suit!=="hearts");
+      if(nonHearts.length) legal = nonHearts;
+    }
+  } else {
+    const led = trick[0].card.suit;
+    const follow = hand.filter(c=>c.suit===led);
+    legal = follow.length ? follow : hand.slice();
+  }
+  if(ctx.safeT1 && ctx.trickNumber===1){
+    // Hearts may be discarded on trick 1; only Q♠ is held back, and only
+    // while a non-penalty card is playable (all-penalty hand may play her).
+    if(legal.some(c=>!isPenalty(c))) legal = legal.filter(c=>!isQueenSpades(c));
+  }
+  return legal;
+}
+function trickWinnerSeat(trick){
+  const led = trick[0].card.suit;
+  let best = trick[0];
+  for(const p of trick) if(p.card.suit===led && p.card.rank>best.card.rank) best=p;
+  return best.seat;
+}
+function scoreRound(wonCards,tricksWon){
+  // wonCards: [ [cards], x4 ], tricksWon: [n x4]
+  return wonCards.map((cards,i)=>{
+    const queen = cards.some(isQueenSpades);
+    const hearts = cards.filter(c=>c.suit==="hearts").length;
+    const penalty = cards.reduce((s,c)=>s+cardPoints(c),0);
+    const zeroBonus = tricksWon[i]===0 ? -5 : 0;
+    return {queen,hearts,penalty,zeroBonus,delta:penalty+zeroBonus,tricks:tricksWon[i]};
+  });
+}
+function aiChoose(hand,trick,ctx){
+  // ctx:{heartsBroken,trickNumber,safeT1,queenPlayed,myTricks}
+  const legal = legalMoves(hand,trick,ctx);
+  const byRankAsc = legal.slice().sort((a,b)=>a.rank-b.rank);
+  const holdsQueen = hand.some(isQueenSpades);
+  if(trick.length===0){
+    // Lead low and safe. Avoid high spades while Q♠ is still out.
+    let pool = byRankAsc.filter(c=>c.suit!=="hearts");
+    if(!pool.length) pool = byRankAsc;
+    if(!ctx.queenPlayed){
+      const safePool = pool.filter(c=>!(c.suit==="spades" && c.rank>=12));
+      if(safePool.length) pool = safePool;
+      // Holding Q♠: don't lead spades at all if avoidable.
+      if(holdsQueen){
+        const noSpades = pool.filter(c=>c.suit!=="spades");
+        if(noSpades.length) pool = noSpades;
+      }
+    }
+    // Prefer low clubs/diamonds, then low spades.
+    const pref = {clubs:0,diamonds:1,spades:2,hearts:3};
+    return pool.slice().sort((a,b)=> (a.rank + pref[a.suit]*2) - (b.rank + pref[b.suit]*2))[0];
+  }
+  const led = trick[0].card.suit;
+  const follow = legal.filter(c=>c.suit===led);
+  const penaltyOnTable = trick.reduce((s,p)=>s+cardPoints(p.card),0);
+  const winnerSeat = trickWinnerSeat(trick);
+  const winningRank = trick.find(p=>p.seat===winnerSeat).card.rank;
+  const isLast = trick.length===3;
+  if(follow.length){
+    // Dump Q♠ onto A♠/K♠ already on the table.
+    if(led==="spades" && holdsQueen && trick.some(p=>p.card.suit==="spades" && p.card.rank>12)){
+      const queen=legal.find(isQueenSpades);
+      if(queen) return queen; // legal here only if Safe Trick 1 permits (all-penalty hand)
+    }
+    const duck = follow.filter(c=>c.rank<winningRank).sort((a,b)=>b.rank-a.rank);
+    const wantDuck = penaltyOnTable>0 || ctx.myTricks===0 ||
+      (led==="spades" && !ctx.queenPlayed && !isLast && follow.some(c=>c.rank>12) && !holdsQueen);
+    if(wantDuck && duck.length) return duck[0]; // highest card that still loses
+    if(penaltyOnTable===0 && ctx.myTricks>0){
+      // Win cheaply if we must take it / can take it cleanly, else shed highest safe.
+      const winners = follow.filter(c=>c.rank>winningRank).sort((a,b)=>a.rank-b.rank);
+      if(isLast && winners.length) return winners[0];
+      if(duck.length) return duck[0];
+      return byRankAsc.find(c=>c.suit===led);
+    }
+    // Forced to win a penalty trick: win as cheaply as possible (but never volunteer A/K♠ early).
+    const winners = follow.filter(c=>c.rank>winningRank).sort((a,b)=>a.rank-b.rank);
+    if(winners.length) return winners[0];
+    return follow.slice().sort((a,b)=>a.rank-b.rank)[0];
+  }
+  // Void in led suit: dump Q♠ -> highest heart -> K♠/A♠ -> highest off-suit.
+  const queen = legal.find(isQueenSpades);
+  if(queen) return queen;
+  const hearts = legal.filter(c=>c.suit==="hearts").sort((a,b)=>b.rank-a.rank);
+  if(hearts.length) return hearts[0];
+  const highSpades = legal.filter(c=>c.suit==="spades" && c.rank>12).sort((a,b)=>b.rank-a.rank);
+  if(highSpades.length && !ctx.queenPlayed) return highSpades[0];
+  return legal.slice().sort((a,b)=>b.rank-a.rank)[0];
+}
+if(typeof module!=="undefined" && module.exports){
+  module.exports={SUITS,createDeck,shuffle,sortHand,dealHands,legalMoves,trickWinnerSeat,scoreRound,aiChoose,isQueenSpades,isPenalty,cardPoints};
+}
+// === LOGIC END ===
+
+
+/* ================= P2P CORE (host-authoritative, transport-agnostic) =================
+   The room host's browser runs this engine. Guests only send move intents and
+   receive sanitized snapshots (own hand + public state). No server executes
+   any of this — transport is WebRTC DataChannels between browsers. */
+const P2P_PROTOCOL_VERSION = 1;
+const P2P_BOT_NAMES = ["Aarav","Meera","Kabir"];
+function p2pCleanName(n){ return String(n||"").trim().slice(0,14) || "Guest"; }
+/* ================= FAIR DEAL (commit-reveal, mental-poker-lite) =================
+   Before each round every human peer commits SHA-256(secret seed); reveals go
+   only to the host. Combined seed deterministically shuffles the deck, so the
+   host cannot rig the order alone. Host broadcasts a deck/hands commitment
+   before play; every move is hash-chained; at round end the host publishes
+   seeds + salt + full hands and every guest audits deck, hands, played cards
+   and scores. Residual: the host sees hands during the round (peek possible),
+   but rigging/changing cards/faking scores is cryptographically detectable.
+   Hashing: WebCrypto SHA-256 when available (secure contexts) via
+   sha256HexAsync; a synchronous pure-JS SHA-256 fallback covers file:// and
+   other non-secure contexts. Both produce identical digests. */
+function sha256Sync(ascii){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=[]; const utf8=unescape(encodeURIComponent(ascii));
+  for(let i=0;i<utf8.length;i++) bytes.push(utf8.charCodeAt(i));
+  const bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(Math.floor(bitLen/Math.pow(2,i*8))%256);
+  const rr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+  for(let b=0;b<bytes.length;b+=64){
+    const w=new Array(64);
+    for(let i=0;i<16;i++) w[i]=((bytes[b+i*4]<<24)|(bytes[b+i*4+1]<<16)|(bytes[b+i*4+2]<<8)|bytes[b+i*4+3])>>>0;
+    for(let i=16;i<64;i++){
+      const s0=(rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3))>>>0;
+      const s1=(rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10))>>>0;
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let [a,bb,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0;
+      const ch=((e&f)^((~e)&g))>>>0;
+      const t1=(h+S1+ch+K[i]+w[i])>>>0;
+      const S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0;
+      const maj=((a&bb)^(a&c)^(bb&c))>>>0;
+      const t2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0;
+    }
+    H=[(H[0]+a)>>>0,(H[1]+bb)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+  }
+  return H.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+async function sha256HexAsync(str){
+  if(typeof crypto!=="undefined" && crypto.subtle && crypto.subtle.digest){
+    try{
+      const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    }catch(e){ /* fall through to sync */ }
+  }
+  return sha256Sync(str);
+}
+const HASH_MODE=(typeof crypto!=="undefined" && crypto.subtle)?"WebCrypto SHA-256":"pure-JS SHA-256 fallback (non-secure context)";
+function fairRandomSeed(rng){
+  let s="";
+  if(typeof crypto!=="undefined" && crypto.getRandomValues){
+    const a=new Uint8Array(24); crypto.getRandomValues(a);
+    s=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
+  } else {
+    rng=rng||Math.random;
+    for(let i=0;i<48;i++) s+="0123456789abcdef"[Math.floor(rng()*16)];
+  }
+  return s;
+}
+function seedCommitment(seed){ return sha256Sync("kb-commit:"+seed); }
+function seededRng(seedHex){
+  let a=parseInt(seedHex.slice(0,8),16)>>>0;
+  return function(){ // mulberry32
+    a=(a+0x6D2B79F5)>>>0;
+    let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function deckFromSeeds(seeds,round){
+  const combined=sha256Sync("kb-deck:"+round+":"+seeds.join(":"));
+  const deck=shuffle(createDeck(),seededRng(combined));
+  const hands=[[],[],[],[]];
+  deck.forEach((c,i)=>hands[i%4].push(c));
+  return {combined,deck,hands:hands.map(sortHand)};
+}
+function handsCommitment(hands,salt){
+  return sha256Sync("kb-hands:"+salt+":"+hands.map(h=>h.map(c=>c.id).join(",")).join("|"));
+}
+function moveLogHash(prevHash,entry){
+  return sha256Sync("kb-move:"+prevHash+":"+entry.seq+":"+entry.seat+":"+entry.cardId+":"+entry.trickNumber);
+}
+/* Independent audit every guest runs at round end. audit = {round,seeds,
+   commitments,seedSources,salt,deckCommitment,hands,moveLog,results,scores,
+   prevScores,safeT1}. Returns {ok,problems:[...]}. */
+function verifyRoundAudit(audit){
+  const problems=[];
+  if(!audit) return {ok:false,problems:["missing audit data"]};
+  audit.seeds.forEach((seed,i)=>{
+    if(seedCommitment(seed)!==audit.commitments[i])
+      problems.push("seat "+(i+1)+" seed does not match its pre-deal commitment");
+  });
+  const {hands}=deckFromSeeds(audit.seeds,audit.round);
+  const canon=h=>h.map(x=>x.map(c=>c.id).join(",")).join("|");
+  if(canon(hands)!==canon(audit.hands))
+    problems.push("dealt hands do not match the combined-seed shuffle");
+  if(handsCommitment(audit.hands,audit.salt)!==audit.deckCommitment)
+    problems.push("hands do not match the pre-play deck commitment");
+  // Replay the hash-chained move log against the revealed hands.
+  let prev="genesis:"+audit.round;
+  const remaining=audit.hands.map(h=>h.slice());
+  let trick=[],leader=null,heartsBroken=false,expectedTurn=null;
+  const wonCards=[[],[],[],[]],tricksWon=[0,0,0,0];
+  const leaderSeat=audit.hands.findIndex(h=>h.some(c=>c.suit==="clubs"&&c.rank===2));
+  expectedTurn=leaderSeat; leader=leaderSeat;
+  audit.moveLog.forEach((m,idx)=>{
+    if(m.seq!==idx+1) problems.push("move log sequence broken at entry "+(idx+1));
+    if(m.prevHash!==prev) problems.push("move log hash chain broken at entry "+(idx+1));
+    if(moveLogHash(m.prevHash,m)!==m.hash) problems.push("move log entry "+(idx+1)+" hash mismatch (tampered)");
+    prev=m.hash;
+    if(m.seat!==expectedTurn) problems.push("move "+(idx+1)+" played out of turn");
+    const card=remaining[m.seat].find(c=>c.id===m.cardId);
+    if(!card){ problems.push("move "+(idx+1)+" card was not in seat "+(m.seat+1)+"'s hand"); return; }
+    const trickNumber=Math.floor(idx/4)+1;
+    const legal=legalMoves(remaining[m.seat],trick,{heartsBroken,trickNumber,safeT1:audit.safeT1});
+    if(!legal.some(c=>c.id===m.cardId)) problems.push("move "+(idx+1)+" was illegal (follow-suit/hearts/Safe-T1)");
+    remaining[m.seat]=remaining[m.seat].filter(c=>c.id!==m.cardId);
+    const ledSuit=trick.length?trick[0].card.suit:null;
+    trick.push({seat:m.seat,card});
+    if(card.suit==="hearts"&&(trick.length===1||ledSuit!=="hearts")) heartsBroken=true;
+    if(trick.length===4){
+      const w=trickWinnerSeat(trick);
+      wonCards[w].push(...trick.map(p=>p.card)); tricksWon[w]++;
+      trick=[]; leader=w; expectedTurn=w;
+    } else expectedTurn=(m.seat+1)%4;
+  });
+  if(audit.moveLog.length!==52) problems.push("move log has "+audit.moveLog.length+" moves, expected 52");
+  const results=scoreRound(wonCards,tricksWon);
+  results.forEach((r,i)=>{
+    if(!audit.results[i]||audit.results[i].delta!==r.delta)
+      problems.push("seat "+(i+1)+" round score does not match replayed tricks");
+    if(audit.scores[i]!==audit.prevScores[i]+r.delta)
+      problems.push("seat "+(i+1)+" total score does not match previous total + round delta");
+  });
+  return {ok:problems.length===0,problems};
+}
+
+/* ---- Manual signaling codec: SDP payload <-> copyable code ----
+   gzip+base64url when CompressionStream exists, else plain base64url.
+   Prefix KB1G. (gzip) / KB1. (plain) so decoders know which. */
+function b64urlEncode(bytes){
+  let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(str){
+  str=str.replace(/-/g,"+").replace(/_/g,"/");
+  while(str.length%4) str+="=";
+  const bin=atob(str); const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+async function encodeManualCode(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(typeof CompressionStream!=="undefined"){
+    try{
+      const cs=new CompressionStream("gzip");
+      const buf=await new Response(new Blob([raw]).stream().pipeThrough(cs)).arrayBuffer();
+      return "KB1G."+b64urlEncode(new Uint8Array(buf));
+    }catch(e){ /* fall through */ }
+  }
+  return "KB1."+b64urlEncode(raw);
+}
+async function decodeManualCode(code){
+  code=String(code||"").trim().replace(/\s+/g,"");
+  if(code.startsWith("KB1G.")){
+    const bytes=b64urlDecode(code.slice(5));
+    const ds=new DecompressionStream("gzip");
+    const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+  if(code.startsWith("KB1."))
+    return JSON.parse(new TextDecoder().decode(b64urlDecode(code.slice(4))));
+  throw new Error("That does not look like Kali Begam invite text.");
+}
+
+class HostRoom{
+  constructor(opts){
+    opts = opts||{};
+    this.hostName = p2pCleanName(opts.hostName||"Host");
+    this.safeT1 = opts.safeT1!==false;
+    this.publicRoom = !!opts.publicRoom;
+    this.schedule = opts.schedule || ((fn,ms)=>setTimeout(fn,ms));
+    this.onChange = opts.onChange || (()=>{});
+    this.rng = opts.rng || Math.random;
+    this.seats = [{name:this.hostName,type:"human",connected:true,token:"host"},
+      {name:"",type:"open",connected:false},{name:"",type:"open",connected:false},{name:"",type:"open",connected:false}];
+    this.started=false; this.phase="lobby"; this.round=0;
+    this.scores=[0,0,0,0]; this.history=[];
+    this.hands=[[],[],[],[]]; this.trick=[]; this.turn=0; this.leader=0;
+    this.heartsBroken=false; this.trickNumber=1;
+    this.wonCards=[[],[],[],[]]; this.tricksWon=[0,0,0,0]; this.roundTaken=[0,0,0,0];
+    this.queenPlayed=false; this.lastWinner=-1; this.sweepWinner=-1; this.pendingWinner=-1;
+    this.dealing=false; this.lastResults=null; this.gameOver=false; this.seq=0;
+    this.fair=null; this.audit=null; this.prevScores=[0,0,0,0]; this.fairTimeoutSecs=opts.fairTimeoutSecs||10;
+  }
+  emit(){ this.seq++; this.onChange(this); }
+  humanCount(){ return this.seats.filter(s=>s.type==="human"&&s.connected).length; }
+  publicSeats(){ return this.seats.map(s=>({name:s.name,type:s.type,connected:!!s.connected})); }
+  lobbyState(){ return {v:P2P_PROTOCOL_VERSION,type:"lobby",started:this.started,publicRoom:this.publicRoom,
+    safeT1:this.safeT1,seats:this.publicSeats()}; }
+  join(name,token){
+    name = p2pCleanName(name);
+    let i = this.seats.findIndex(s=>s.reclaimToken && token && s.reclaimToken===token);
+    if(i<0) i = this.seats.findIndex(s=>s.reclaimName && !s.connected &&
+      s.reclaimName.toLowerCase()===name.toLowerCase());
+    if(i>=0){ this.seats[i]={name,type:"human",connected:true,token:token||""};
+      this.emit(); return {ok:true,seat:i,rejoined:true}; }
+    if(this.started) return {ok:false,error:"started",message:"That game has already started."};
+    i = this.seats.findIndex(s=>s.type==="open");
+    if(i<0) return {ok:false,error:"full",message:"That room is full."};
+    this.seats[i]={name,type:"human",connected:true,token:token||""};
+    this.emit(); return {ok:true,seat:i,rejoined:false};
+  }
+  leave(seat){
+    if(seat===0) return;
+    const s=this.seats[seat]; if(!s||s.type!=="human") return;
+    if(this.started) this.seats[seat]={name:s.name,type:"ai",connected:false,
+      reclaimName:s.name,reclaimToken:s.token||""};
+    else this.seats[seat]={name:"",type:"open",connected:false};
+    this.emit(); this.maybeAI();
+  }
+  start(){
+    if(this.started) return false;
+    this.seats.forEach((s,i)=>{ if(s.type==="open")
+      this.seats[i]={name:P2P_BOT_NAMES[i-1]||("Bot "+i),type:"ai",connected:false}; });
+    this.started=true; this.scores=[0,0,0,0]; this.history=[]; this.round=0;
+    this.startRound(); return true;
+  }
+  startRound(){
+    this.round++;
+    this.prevScores=this.scores.slice();
+    this.hands=[[],[],[],[]]; this.audit=null;
+    this.trick=[]; this.heartsBroken=false; this.trickNumber=1;
+    this.wonCards=[[],[],[],[]]; this.tricksWon=[0,0,0,0]; this.roundTaken=[0,0,0,0];
+    this.queenPlayed=false; this.lastResults=null; this.gameOver=false;
+    this.sweepWinner=-1; this.pendingWinner=-1;
+    // Commit-reveal fair deal: host + AI seeds generated & committed now;
+    // connected human guests must commit, then reveal (to host only).
+    const seeds=[null,null,null,null],commitments=[null,null,null,null],sources=[null,null,null,null];
+    this.seats.forEach((seat,i)=>{
+      if(seat.type==="ai"||i===0){ seeds[i]=fairRandomSeed(this.rng);
+        commitments[i]=seedCommitment(seeds[i]); sources[i]=i===0?"host":"ai"; }
+    });
+    this.fair={phase:"committing",seeds,commitments,sources,salt:fairRandomSeed(this.rng),
+      deckCommitment:null,moveLog:[],round:this.round};
+    this.phase="committing"; this.dealing=false;
+    this.emit(); this.fairProgress();
+    const round=this.round;
+    this.schedule(()=>{ if(this.phase==="committing"&&this.round===round) this.fairTimeout(); },
+      this.fairTimeoutSecs*1000);
+  }
+  fairNeededSeats(){ return this.seats.map((s,i)=>i)
+    .filter(i=>i!==0&&this.seats[i].type==="human"&&this.seats[i].connected); }
+  submitSeedCommit(seat,commitment){
+    if(this.phase!=="committing"||!this.fair) return {ok:false,error:"not-committing"};
+    if(typeof commitment!=="string"||!/^[0-9a-f]{64}$/.test(commitment))
+      return {ok:false,error:"bad-commitment"};
+    if(this.fair.commitments[seat]&&this.fair.commitments[seat]!==commitment)
+      return {ok:false,error:"already-committed"};
+    this.fair.commitments[seat]=commitment; this.fair.sources[seat]="guest";
+    this.emit(); this.fairProgress(); return {ok:true};
+  }
+  submitSeedReveal(seat,seed){
+    if(!this.fair||this.fair.phase!=="revealing") return {ok:false,error:"not-revealing"};
+    if(seedCommitment(String(seed))!==this.fair.commitments[seat])
+      return {ok:false,error:"seed-mismatch",message:"Seed does not match commitment."};
+    this.fair.seeds[seat]=String(seed);
+    this.emit(); this.fairProgress(); return {ok:true};
+  }
+  fairProgress(){
+    if(!this.fair) return;
+    const needed=this.fairNeededSeats();
+    if(this.fair.phase==="committing"&&needed.every(i=>this.fair.commitments[i])){
+      this.fair.phase="revealing"; this.phase="revealing"; this.emit();
+      const round=this.round;
+      this.schedule(()=>{ if(this.fair&&this.fair.phase==="revealing"&&this.round===round)
+        this.fairTimeout(); },this.fairTimeoutSecs*1000);
+    }
+    if(this.fair.phase==="revealing"&&needed.every(i=>this.fair.seeds[i])) this.dealFair();
+  }
+  fairTimeout(){
+    if(!this.fair||(this.fair.phase!=="committing"&&this.fair.phase!=="revealing")) return;
+    // A silent guest cannot block the table: AI covers their seat and the
+    // commit phase restarts for this round with an AI seed for that seat.
+    let changed=false;
+    this.fairNeededSeats().forEach(i=>{
+      const missing=this.fair.phase==="committing"?!this.fair.commitments[i]:!this.fair.seeds[i];
+      if(missing){ const s=this.seats[i];
+        this.seats[i]={name:s.name,type:"ai",connected:false,reclaimName:s.name,reclaimToken:s.token||""};
+        changed=true; }
+    });
+    if(changed){ this.round--; this.startRound(); }
+    else this.fairProgress();
+  }
+  dealFair(){
+    const {hands}=deckFromSeeds(this.fair.seeds,this.round);
+    this.hands=hands;
+    this.fair.deckCommitment=handsCommitment(hands,this.fair.salt);
+    this.fair.phase="dealt";
+    this.leader=this.hands.findIndex(h=>h.some(c=>c.suit==="clubs"&&c.rank===2));
+    this.turn=this.leader; this.phase="dealing"; this.dealing=true;
+    this.emit();
+    this.schedule(()=>{ if(this.phase!=="dealing") return;
+      this.phase="playing"; this.dealing=false; this.emit(); this.maybeAI(); },900);
+  }
+  fairPublic(){
+    if(!this.fair) return null;
+    return {phase:this.fair.phase,round:this.fair.round,commitments:this.fair.commitments.slice(),
+      sources:this.fair.sources.slice(),deckCommitment:this.fair.deckCommitment,
+      moveLog:this.fair.moveLog.map(m=>({...m})),hashMode:HASH_MODE};
+  }
+  ctx(){ return {heartsBroken:this.heartsBroken,trickNumber:this.trickNumber,safeT1:this.safeT1}; }
+  play(seat,cardId){
+    if(!this.started||this.phase!=="playing") return {ok:false,error:"not-playing",message:"The game is not in play."};
+    if(seat!==this.turn) return {ok:false,error:"out-of-turn",message:"It is not your turn."};
+    const s=this.seats[seat];
+    if(!s||s.type!=="human"||!s.connected) return {ok:false,error:"not-human",message:"That seat is not yours."};
+    const card=this.hands[seat].find(c=>c.id===cardId);
+    if(!card) return {ok:false,error:"not-in-hand",message:"That card is not in your hand."};
+    if(!legalMoves(this.hands[seat],this.trick,this.ctx()).some(c=>c.id===cardId))
+      return {ok:false,error:"illegal",message:"That card is not legal here — follow suit if you can."};
+    this.applyPlay(seat,card); return {ok:true};
+  }
+  applyPlay(seat,card){
+    if(this.fair){
+      const prevHash=this.fair.moveLog.length?this.fair.moveLog[this.fair.moveLog.length-1].hash
+        :"genesis:"+this.round;
+      const entry={seq:this.fair.moveLog.length+1,seat,cardId:card.id,
+        trickNumber:this.trickNumber,prevHash};
+      entry.hash=moveLogHash(prevHash,entry);
+      this.fair.moveLog.push(entry);
+    }
+    this.hands[seat]=this.hands[seat].filter(c=>c.id!==card.id);
+    const ledSuit=this.trick.length?this.trick[0].card.suit:null;
+    this.trick.push({seat,card});
+    if(card.suit==="hearts" && (this.trick.length===1||ledSuit!=="hearts")) this.heartsBroken=true;
+    if(isQueenSpades(card)) this.queenPlayed=true;
+    if(this.trick.length<4){ this.turn=(seat+1)%4; this.phase="playing"; this.emit(); this.maybeAI(); }
+    else { this.phase="resolving"; this.emit();
+      this.schedule(()=>{ if(this.phase==="resolving") this.resolveTrick(); },1700); }
+  }
+  maybeAI(){
+    if(this.phase!=="playing") return;
+    const seat=this.turn;
+    if(this.seats[seat].type!=="ai") return;
+    const round=this.round;
+    const pendingKey=round+":"+this.trickNumber+":"+this.trick.length+":"+seat;
+    if(this._aiPending===pendingKey) return;
+    this._aiPending=pendingKey;
+    this.schedule(()=>{ if(this._aiPending===pendingKey) this._aiPending=null;
+      if(this.phase!=="playing"||this.round!==round||this.turn!==seat||
+        this.seats[seat].type!=="ai"||!this.hands[seat].length) return;
+      const card=aiChoose(this.hands[seat],this.trick,
+        {...this.ctx(),queenPlayed:this.queenPlayed,myTricks:this.tricksWon[seat]});
+      if(!card) return;
+      this.applyPlay(seat,card);
+    },980+Math.floor(this.rng()*320));
+  }
+  resolveTrick(){
+    const winner=trickWinnerSeat(this.trick);
+    const pts=this.trick.reduce((sum,p)=>sum+cardPoints(p.card),0);
+    this.wonCards[winner].push(...this.trick.map(p=>p.card));
+    this.tricksWon[winner]++; this.roundTaken[winner]+=pts;
+    this.lastWinner=winner; this.pendingWinner=winner; this.sweepWinner=winner;
+    this.phase="sweep"; this.emit();
+    this.schedule(()=>{ if(this.phase!=="sweep") return;
+      this.trick=[]; this.sweepWinner=-1;
+      if(this.trickNumber>=13){ this.endRound(); return; }
+      this.trickNumber++; this.leader=winner; this.turn=winner; this.phase="playing";
+      this.emit(); this.maybeAI();
+    },600);
+  }
+  endRound(){
+    this.phase="roundover";
+    const results=scoreRound(this.wonCards,this.tricksWon);
+    results.forEach((r,i)=>this.scores[i]+=r.delta);
+    this.history.push({round:this.round,deltas:results.map(r=>r.delta),totals:this.scores.slice()});
+    this.gameOver=this.scores.some(s=>s>=100);
+    this.lastResults=results;
+    if(this.fair) this.audit={round:this.round,seeds:this.fair.seeds.slice(),
+      commitments:this.fair.commitments.slice(),seedSources:this.fair.sources.slice(),
+      salt:this.fair.salt,deckCommitment:this.fair.deckCommitment,
+      hands:deckFromSeeds(this.fair.seeds,this.round).hands,
+      moveLog:this.fair.moveLog.map(m=>({...m})),results,scores:this.scores.slice(),
+      prevScores:this.prevScores.slice(),safeT1:this.safeT1};
+    this.emit();
+  }
+  nextRound(){
+    if(this.phase!=="roundover") return false;
+    if(this.gameOver){ this.scores=[0,0,0,0]; this.history=[]; this.round=0; }
+    this.startRound(); return true;
+  }
+  snapshotFor(seat){
+    return {v:P2P_PROTOCOL_VERSION,type:"snapshot",seq:this.seq,started:this.started,
+      publicRoom:this.publicRoom,yourSeat:seat,safeT1:this.safeT1,seats:this.publicSeats(),
+      state:{round:this.round,scores:this.scores.slice(),history:this.history,
+        trick:this.trick.map(p=>({seat:p.seat,card:p.card})),turn:this.turn,leader:this.leader,
+        heartsBroken:this.heartsBroken,trickNumber:this.trickNumber,
+        tricksWon:this.tricksWon.slice(),roundTaken:this.roundTaken.slice(),
+        queenPlayed:this.queenPlayed,phase:this.phase,lastWinner:this.lastWinner,
+        sweepWinner:this.sweepWinner,dealing:this.dealing,gameOver:this.gameOver,
+        lastResults:this.lastResults,handCounts:this.hands.map(h=>h.length),
+        fair:this.fairPublic(),audit:this.phase==="roundover"?this.audit:null,
+        ownHand:this.hands[seat].slice()}};
+  }
+}
+/* Quick-match slot decision: slotStates[i] = "open"|"full"|"none"|"unknown".
+   Join an open public room if one exists, else host in the first free slot. */
+function quickMatchDecision(slotStates){
+  for(let i=0;i<slotStates.length;i++) if(slotStates[i]==="open") return {action:"join",slot:i+1};
+  for(let i=0;i<slotStates.length;i++) if(slotStates[i]==="none") return {action:"host",slot:i+1};
+  return {action:"retry",slot:0};
+}
+if(typeof module!=="undefined" && module.exports){
+  module.exports.HostRoom=HostRoom; module.exports.quickMatchDecision=quickMatchDecision;
+  module.exports.sha256Sync=sha256Sync; module.exports.seedCommitment=seedCommitment;
+  module.exports.deckFromSeeds=deckFromSeeds; module.exports.handsCommitment=handsCommitment;
+  module.exports.moveLogHash=moveLogHash; module.exports.verifyRoundAudit=verifyRoundAudit;
+  module.exports.fairRandomSeed=fairRandomSeed; module.exports.encodeManualCode=encodeManualCode;
+  module.exports.decodeManualCode=decodeManualCode;
+  module.exports.P2P_PROTOCOL_VERSION=P2P_PROTOCOL_VERSION;
+}
+// === P2P CORE END ===
+
+/* ================= UI / GAME FLOW ================= */
+const $ = id => document.getElementById(id);
+const AVATAR_COLORS = ["#8a4d22","#31567d","#6d2f4e","#2f6d4e"];
+const DEFAULT_NAMES = ["You","Aarav","Meera","Kabir"];
+let settings = {mode:"solo",safeT1:true,oneTap:true,sound:true,vibrate:true};
+let seatConfig = DEFAULT_NAMES.map((n,i)=>({name:n,type:i===0?"human":"ai"}));
+let G = null;            // game state
+let flowToken = 0;       // invalidates stale timers
+let selectedCardId = null;
+let shieldFor = -1;      // seat currently behind privacy shield
+let lastHumanSeat = -1;
+let dealing = false;
+let prevHandCount = 0;
+let _sigSeats="",_sigTrick="",_sigHand="",_sigSouth="";
+let _seenTrick=new Set(),_seenTrickKey="";
+let bonusSeats = new Set();
+
+function newMatch(){
+  G = {round:0,scores:[0,0,0,0],history:[],hands:[[],[],[],[]],trick:[],turn:0,leader:0,
+       heartsBroken:false,trickNumber:1,wonCards:[[],[],[],[]],tricksWon:[0,0,0,0],
+       roundTaken:[0,0,0,0],queenPlayed:false,phase:"idle",lastWinner:-1};
+}
+newMatch();
+
+/* ---------- Sound (WebAudio procedural) ---------- */
+let audioCtx=null;
+function ac(){
+  if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,dur,type,vol,delay){
+  if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
+  const t=ctx.currentTime+(delay||0);
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||.15,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+.02);
+}
+function noiseBurst(dur,vol,delay){
+  if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
+  const t=ctx.currentTime+(delay||0), len=ctx.sampleRate*dur;
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=ctx.createBufferSource(); src.buffer=buf;
+  const f=ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=2400;
+  const g=ctx.createGain(); g.gain.value=vol;
+  src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+}
+const sfx = {
+  flick(){ noiseBurst(.07,.25); },
+  deal(){ for(let i=0;i<13;i++) noiseBurst(.04,.10,i*.026); },
+  tap(){ tone(880,.06,"triangle",.08); },
+  invalid(){ tone(160,.12,"square",.07); tone(140,.12,"square",.07,.07); },
+  chime(){ tone(784,.35,"sine",.14); tone(1175,.45,"sine",.12,.09); },
+  queen(){ [220,261.6,311.1].forEach((f,i)=>tone(f,.8,"triangle",.16,i*.05)); noiseBurst(.25,.2); },
+  bonus(){ [523,659,784,1047].forEach((f,i)=>tone(f,.4,"sine",.14,i*.11)); }
+};
+function buzz(pattern){ if(settings.vibrate && navigator.vibrate) navigator.vibrate(pattern); }
+
+/* ---------- Card rendering ---------- */
+function courtSVG(card){
+  const red = card.suit==="hearts"||card.suit==="diamonds";
+  const qs = isQueenSpades(card);
+  const robe = qs ? "#191927" : red ? "#c1272d" : "#1d1d1d";
+  const robe2 = red ? "#f2a81d" : "#c1272d";
+  const trim = qs ? "#e8c96a" : "#f2a81d";
+  const ink = red ? "#CC1C28" : "#111113";
+  const glyph = SUIT_GLYPH[card.suit];
+  const crown = card.rank===11
+    ? `<path d="M38 30 Q58 8 80 26 L74 34 Q56 20 42 36Z" fill="${robe2}"/><circle cx="79" cy="24" r="5" fill="${trim}"/>`
+    : `<path d="M36 34 L40 12 L52 24 L62 8 L70 24 L82 13 L84 34Z" fill="${trim}" stroke="#8a6a14"/><rect x="36" y="32" width="48" height="6" fill="${trim}"/>`;
+  const hair = card.rank===12
+    ? `<path d="M42 34 Q30 58 38 86 L52 78 Q44 54 52 38Z" fill="${qs?"#0d0d14":"#e8b23a"}"/>` : "";
+  const beard = card.rank===13
+    ? `<path d="M62 52 Q76 62 70 82 Q58 74 56 58Z" fill="#5a4632"/>` : "";
+  const veil = qs ? `<path d="M38 32 Q62 16 84 34 L88 88 Q58 70 34 88Z" fill="#0d0d14" opacity=".35"/>` : "";
+  const figure = `
+    <path d="M18 140 L34 82 Q52 66 74 76 L92 140Z" fill="${robe}"/>
+    <path d="M34 82 Q52 66 74 76 L62 140 L30 140Z" fill="${robe2}"/>
+    <path d="M30 140 L52 84 L66 140Z" fill="${robe}"/>
+    <circle cx="46" cy="104" r="8" fill="${trim}"/><circle cx="64" cy="122" r="7" fill="${trim}"/>
+    <path d="M40 92 l7 9 l-7 9 l-7 -9Z" fill="#fff"/><path d="M66 96 l6 8 l-6 8 l-6 -8Z" fill="#fff"/>
+    ${hair}
+    <path d="M44 36 Q44 58 54 66 L68 62 Q78 58 76 50 L84 44 L76 38 Q74 28 60 28 Q46 28 44 36Z" fill="#f6cf9f"/>
+    ${beard}
+    <circle cx="66" cy="43" r="2.2" fill="#222"/>
+    <path d="M60 37 Q66 35 71 37" stroke="#5a3a1a" stroke-width="2" fill="none"/>
+    <path d="M70 56 Q75 58 78 55" stroke="#a33" stroke-width="2" fill="none"/>
+    ${veil}${crown}
+    <path d="M78 78 L92 118" stroke="#888" stroke-width="4"/><path d="M72 84 L84 76" stroke="${trim}" stroke-width="4"/>
+    <circle cx="50" cy="92" r="12" fill="#fff" stroke="${trim}" stroke-width="2.4"/>
+    <text x="50" y="101" text-anchor="middle" font-size="20" fill="${ink}">${glyph}</text>`;
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="100" height="140" fill="#fff"/>
+    <g>${figure}</g>
+    <g transform="translate(100,140) rotate(180)">${figure}</g>
+    <rect x="0" y="68" width="100" height="4" fill="${trim}"/>
+  </svg>`;
+}
+function pipLayout(rank){
+  const layouts={2:[[.5,.18],[.5,.82]],3:[[.5,.15],[.5,.5],[.5,.85]],
+    4:[[.28,.18],[.72,.18],[.28,.82],[.72,.82]],
+    5:[[.28,.16],[.72,.16],[.5,.5],[.28,.84],[.72,.84]],
+    6:[[.28,.15],[.72,.15],[.28,.5],[.72,.5],[.28,.85],[.72,.85]],
+    7:[[.28,.13],[.72,.13],[.5,.32],[.28,.5],[.72,.5],[.28,.87],[.72,.87]],
+    8:[[.28,.13],[.72,.13],[.5,.32],[.28,.5],[.72,.5],[.5,.68],[.28,.87],[.72,.87]],
+    9:[[.28,.12],[.72,.12],[.28,.38],[.72,.38],[.5,.5],[.28,.62],[.72,.62],[.28,.88],[.72,.88]],
+    10:[[.28,.11],[.72,.11],[.5,.25],[.28,.38],[.72,.38],[.28,.62],[.72,.62],[.5,.75],[.28,.89],[.72,.89]]};
+  return layouts[rank]||[[.5,.5]];
+}
+function cardHTML(card,opts){
+  opts=opts||{};
+  const red = card.suit==="hearts"||card.suit==="diamonds";
+  const fs = opts.fontSize||20;
+  let center="";
+  if(card.rank===14||card.rank<=10) center=`<div class="bigpip" style="font-size:${fs*3.1}px">${SUIT_GLYPH[card.suit]}</div>`;
+  else if(card.rank>=11) center=`<div class="court">${courtSVG(card)}</div>`;
+  else center=`<div class="pips">${pipLayout(card.rank).map(p=>
+    `<span class="pip" style="position:absolute;left:${p[0]*100}%;top:${p[1]*100}%;transform:translate(-50%,-50%)${p[1]>.55?";rotate:180deg":""};font-size:${fs*.95}px;line-height:1">${SUIT_GLYPH[card.suit]}</span>`).join("")}</div>`;
+  const badge = isQueenSpades(card) ? `<div class="badge12" style="font-size:${Math.max(10,fs*.55)}px">12</div>` : "";
+  return `<div class="card ${red?"red":""} ${isQueenSpades(card)?"queen-spades":""} ${opts.cls||""}" ${opts.attrs||""}>
+    <div class="idx" style="font-size:${fs}px"><span class="r">${rankLabel(card.rank)}</span><span class="s" style="font-size:${fs*.8}px">${SUIT_GLYPH[card.suit]}</span></div>
+    ${center}${badge}
+    <div class="idx br" style="font-size:${fs}px"><span class="r">${rankLabel(card.rank)}</span><span class="s" style="font-size:${fs*.8}px">${SUIT_GLYPH[card.suit]}</span></div>
+  </div>`;
+}
+function avatarHTML(seat,extraCls){
+  const name=seatConfig[seat].name||"?";
+  return `<div class="avatar ${extraCls||""}" id="avatar-${seat}" style="background:${AVATAR_COLORS[seat]}">${escapeHTML(name.trim().charAt(0).toUpperCase()||"?")}</div>`;
+}
+function escapeHTML(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- Perspective / rendering ---------- */
+function bottomSeat(){
+  if(typeof NET!=="undefined" && NET.role) return NET.mySeat;
+  if(settings.mode==="solo") return 0;
+  // Pass & play: whoever is acting (or last human) sits at bottom.
+  if(G.phase==="playing" && seatConfig[G.turn].type==="human") return G.turn;
+  return lastHumanSeat>=0 ? lastHumanSeat : firstHuman();
+}
+function firstHuman(){ const i=seatConfig.findIndex(s=>s.type==="human"); return i<0?0:i; }
+function displayPos(seat){
+  const rel=(seat-bottomSeat()+4)%4;
+  return ["south","west","north","east"][rel];
+}
+function fanHTML(count,vertical){
+  const n=Math.min(count,13); let h="";
+  for(let i=0;i<n;i++){
+    const rot=(i-(n-1)/2)*5;
+    h+=`<div class="back" style="--rot:${rot}deg;transform:rotate(${rot}deg);animation-delay:${i*26}ms"><span class="medallion">♠</span></div>`;
+  }
+  return `<div class="fan${dealing?" dealing":""}">${h}<span class="deckcount">${count}</span></div>`;
+}
+function render(){
+  const bottom=bottomSeat();
+  $("roundPill").textContent = `${Math.max(G.round,1)} · ${25-G.roundTaken.reduce((a,b)=>a+b,0)}`;
+  // Seats (non-bottom)
+  let seatsHTML="";
+  for(let s=0;s<4;s++){
+    if(s===bottom) continue;
+    const pos=displayPos(s);
+    const active=G.phase==="playing"&&G.turn===s;
+    const name=`<div class="namepill">${escapeHTML(seatConfig[s].name)}${seatConfig[s].type==="ai"?" 🤖":""}</div>`;
+    const score=`<div class="scorepill" data-score-seat="${s}">${G.scores[s]} <span class="rnd">+${G.roundTaken[s]}</span></div>`;
+    const av=avatarHTML(s,(active?"active":"")+(bonusSeats.has(s)?" bonus-sparkle":""));
+    const fan=fanHTML(G.hands[s].length,pos==="west"||pos==="east");
+    if(pos==="north")
+      seatsHTML+=`<div class="seat north"><div class="seatrow">${name}${av}${score}</div>${fan}</div>`;
+    else
+      seatsHTML+=`<div class="seat ${pos}">${name}${av}${fan}${score}</div>`;
+  }
+  if(seatsHTML!==_sigSeats){_sigSeats=seatsHTML;$("seats").innerHTML=seatsHTML;}
+  // Trick cluster
+  const glowSeat=G.trick.length===4?trickWinnerSeat(G.trick):-1;
+  const _tk=G.round+":"+G.trickNumber;
+  if(_tk!==_seenTrickKey){_seenTrickKey=_tk;_seenTrick=new Set();}
+  const trickHTML=G.trick.map(p=>{
+    const pos=displayPos(p.seat);
+    const key=p.seat+":"+p.card.id;
+    const fresh=!_seenTrick.has(key); _seenTrick.add(key);
+    const rot=pos==="west"?"transform:rotate(90deg)":pos==="east"?"transform:rotate(-90deg)":"";
+    return `<div class="trickcard pos-${pos}${fresh?" from-"+pos+" fresh":""}${p.seat===glowSeat?" winner":""}${isQueenSpades(p.card)?" queen":""}"><div style="${rot}">${cardHTML(p.card,{fontSize:19,cls:isQueenSpades(p.card)?"halo":""})}</div><span class="trickname">${escapeHTML(seatConfig[p.seat].name)}</span></div>`;
+  }).join("");
+  if(trickHTML!==_sigTrick){_sigTrick=trickHTML;$("trick").innerHTML=trickHTML;}
+  // Bottom hand
+  const hand=G.hands[bottom];
+  const myTurn=G.phase==="playing"&&G.turn===bottom&&seatConfig[bottom].type==="human"&&shieldFor!==bottom;
+  const legalIds=myTurn?new Set(legalMoves(hand,G.trick,ctx()).map(c=>c.id)):null;
+  const handHTML=hand.map((c,i)=>{
+    let cls="";
+    if(myTurn) cls=legalIds.has(c.id)?"legal":"illegal";
+    if(selectedCardId===c.id) cls+=" selected";
+    if(dealing) cls+=" dealin";
+    else if(hand.length<prevHandCount) cls+=" refan";
+    return cardHTML(c,{fontSize:21,cls,attrs:`data-card="${c.id}" style="animation-delay:${dealing?i*26:(cls.includes("refan")?i*18:0)}ms"`});
+  }).join("");
+  if(handHTML!==_sigHand){_sigHand=handHTML;$("hand").innerHTML=handHTML;
+    document.querySelectorAll("#hand .card").forEach(el=>{
+      el.addEventListener("click",()=>onHandCard(el.dataset.card,el));
+    });}
+  prevHandCount=hand.length;
+  fitHand(hand.length);
+  $("yourturn").className=myTurn?"show":"";
+  $("confirm").className=(myTurn&&!settings.oneTap&&selectedCardId)?"show":"";
+  // South pill
+  const bActive=G.phase==="playing"&&G.turn===bottom;
+  const southHTML=`<span class="dot" style="background:${bActive?"#FFD659":"#4ade80"}"></span>
+    <span>${escapeHTML(seatConfig[bottom].name)}</span>${avatarHTML(bottom,(bActive?"active":"")+(bonusSeats.has(bottom)?" bonus-sparkle":""))}
+    <span class="score" data-score-seat="${bottom}">${G.scores[bottom]} <span class="rnd">+${G.roundTaken[bottom]}</span></span>`;
+  if(southHTML!==_sigSouth){_sigSouth=southHTML;$("southpill").innerHTML=southHTML;}
+  $("soundBtn").textContent=settings.sound?"🔊":"🔇";
+  $("soundBtn").classList.toggle("off",!settings.sound);
+}
+function fitHand(count){
+  const handEl=$("hand"); if(!count) return;
+  const cardW=(innerHeight<=500&&innerWidth>innerHeight)?56:(innerWidth<=700?60:Math.min(88,Math.max(54,innerWidth*.105)));
+  const avail=Math.min(innerWidth-12,900);
+  let overlap=-34;
+  if(count>1){
+    const step=Math.min(cardW-6,(avail-cardW)/(count-1));
+    overlap=-(cardW-step);
+  }
+  handEl.style.setProperty("--overlap",overlap+"px");
+}
+addEventListener("resize",()=>{ if(G) fitHand(G.hands[bottomSeat()].length); });
+function ctx(){ return {heartsBroken:G.heartsBroken,trickNumber:G.trickNumber,safeT1:settings.safeT1}; }
+
+/* ---------- Game flow ---------- */
+function startMatch(){
+  flowToken++; newMatch(); lastHumanSeat=-1; shieldFor=-1; selectedCardId=null;
+  startRound();
+}
+function startRound(){
+  flowToken++;
+  G.round++;
+  G.hands=dealHands();
+  G.trick=[]; G.heartsBroken=false; G.trickNumber=1;
+  G.wonCards=[[],[],[],[]]; G.tricksWon=[0,0,0,0]; G.roundTaken=[0,0,0,0];
+  G.queenPlayed=false; G.phase="playing"; selectedCardId=null; bonusSeats=new Set();
+  G.leader=G.hands.findIndex(h=>h.some(c=>c.suit==="clubs"&&c.rank===2));
+  G.turn=G.leader;
+  dealing=true; sfx.deal(); buzz([12,40,12,40,12]);
+  render();
+  const tok=flowToken;
+  setTimeout(()=>{ if(tok!==flowToken) return; dealing=false; render(); advance(); }, 13*26+520);
+}
+function humanCount(){ return seatConfig.filter(s=>s.type==="human").length; }
+function advance(){
+  if(typeof NET!=="undefined" && NET.role) { render(); return; }
+  if(G.phase!=="playing") return;
+  const seat=G.turn;
+  if(seatConfig[seat].type==="ai"){
+    shieldFor=-1; render();
+    const tok=flowToken;
+    setTimeout(()=>{ if(tok!==flowToken||G.phase!=="playing"||G.turn!==seat) return;
+      const card=aiChoose(G.hands[seat],G.trick,{...ctx(),queenPlayed:G.queenPlayed,myTricks:G.tricksWon[seat]});
+      playCard(seat,card);
+    }, 980+Math.random()*320);
+  } else {
+    if(settings.mode==="pass" && humanCount()>1 && lastHumanSeat!==seat){
+      shieldFor=seat; showShield(seat); render();
+    } else {
+      shieldFor=-1; lastHumanSeat=seat; render();
+    }
+  }
+}
+function showShield(seat){
+  $("shieldAvatar").textContent=(seatConfig[seat].name.trim().charAt(0)||"?").toUpperCase();
+  $("shieldAvatar").style.background=AVATAR_COLORS[seat];
+  $("shieldName").textContent=seatConfig[seat].name;
+  $("shield").classList.add("show");
+}
+$("shield").addEventListener("click",()=>{
+  if(shieldFor<0) return;
+  lastHumanSeat=shieldFor; shieldFor=-1;
+  $("shield").classList.remove("show");
+  sfx.tap(); render();
+});
+function onHandCard(cardId,el){
+  if(typeof NET!=="undefined" && NET.role){ onOnlineHandCard(cardId,el); return; }
+  const seat=bottomSeat();
+  if(G.phase!=="playing"||G.turn!==seat||seatConfig[seat].type!=="human"||shieldFor===seat) return;
+  const card=G.hands[seat].find(c=>c.id===cardId); if(!card) return;
+  const legal=legalMoves(G.hands[seat],G.trick,ctx());
+  if(!legal.some(c=>c.id===cardId)){
+    el.classList.remove("wobble"); void el.offsetWidth; el.classList.add("wobble");
+    sfx.invalid(); buzz([30,50,30]); return;
+  }
+  if(settings.oneTap){ playCard(seat,card); }
+  else{
+    if(selectedCardId===cardId){ playCard(seat,card); }
+    else{ selectedCardId=cardId; sfx.tap(); buzz(15); render(); }
+  }
+}
+$("confirm").addEventListener("click",()=>{
+  if(typeof NET!=="undefined" && NET.role){
+    const card=G.hands[NET.mySeat].find(c=>c.id===selectedCardId);
+    if(card) playOnline(card);
+    return;
+  }
+  const seat=bottomSeat();
+  const card=G.hands[seat].find(c=>c.id===selectedCardId);
+  if(card) playCard(seat,card);
+});
+function playCard(seat,card){
+  G.hands[seat]=G.hands[seat].filter(c=>c.id!==card.id);
+  G.trick.push({seat,card});
+  if(card.suit==="hearts" && G.trick.length>1 && G.trick[0].card.suit!=="hearts") G.heartsBroken=true;
+  if(card.suit==="hearts" && G.trick.length===1) G.heartsBroken=true;
+  if(isQueenSpades(card)){
+    G.queenPlayed=true; sfx.queen(); buzz([60,40,180]);
+    $("table").classList.remove("shake"); void $("table").offsetWidth; $("table").classList.add("shake");
+  } else { sfx.flick(); buzz(25); }
+  selectedCardId=null;
+  render();
+  const tok=flowToken;
+  if(G.trick.length<4){
+    G.turn=(seat+1)%4; render();
+    setTimeout(()=>{ if(tok===flowToken) advance(); },330);
+  } else {
+    G.phase="resolving"; render();
+    setTimeout(()=>{ if(tok===flowToken) resolveTrick(); },1700); // 700ms+ read pause after flight
+  }
+}
+function resolveTrick(){
+  const winner=trickWinnerSeat(G.trick);
+  const pts=G.trick.reduce((s,p)=>s+cardPoints(p.card),0);
+  G.wonCards[winner].push(...G.trick.map(p=>p.card));
+  G.tricksWon[winner]++; G.roundTaken[winner]+=pts; G.lastWinner=winner;
+  const pos=displayPos(winner);
+  $("trick").classList.add("sweep-"+pos);
+  const av=$("avatar-"+winner); if(av) av.classList.add("pop");
+  if(pts>0){ sfx.chime(); buzz([40,60,40]); const sp=document.querySelector(`[data-score-seat="${winner}"]`); if(sp) sp.classList.add("penalty-flash"); } else buzz(30);
+  const tok=flowToken;
+  setTimeout(()=>{
+    if(tok!==flowToken) return;
+    $("trick").className=""; G.trick=[];
+    if(G.trickNumber>=13){ endRound(); return; }
+    G.trickNumber++; G.leader=winner; G.turn=winner; G.phase="playing";
+    render(); advance();
+  },580);
+}
+function endRound(){
+  G.phase="roundover";
+  const results=scoreRound(G.wonCards,G.tricksWon);
+  bonusSeats=new Set(results.map((r,i)=>r.zeroBonus<0?i:-1).filter(i=>i>=0));
+  results.forEach((r,i)=>G.scores[i]+=r.delta);
+  G.history.push({round:G.round,deltas:results.map(r=>r.delta),totals:G.scores.slice()});
+  const gameOver=G.scores.some(s=>s>=100);
+  if(results.some((r,i)=>r.zeroBonus<0 && seatConfig[i].type==="human")){ sfx.bonus(); buzz([30,60,30,60,60]); }
+  showScorecard(results,gameOver);
+  render();
+}
+function showScorecard(results,gameOver){
+  window.__lastScore={results:results.map(r=>({...r})),gameOver:!!gameOver,scores:G.scores.slice(),
+    names:seatConfig.map(s=>s.name),types:seatConfig.map(s=>s.type),round:G.round,
+    code:(typeof NET!=="undefined"&&NET.code)||""};
+  const _al=$("auditLine"); if(_al && !(typeof NET!=="undefined"&&NET.role)){ _al.className=""; _al.textContent=""; }
+  const minScore=Math.min(...G.scores), maxScore=Math.max(...G.scores);
+  $("scoreTitle").textContent=gameOver?"🏆 Game Over":`Round ${G.round} Score`;
+  $("scoreGrid").innerHTML=results.map((r,i)=>{
+    const badges=[];
+    if(r.queen) badges.push(`<span class="badge bad">Q♠ +12</span>`);
+    if(r.hearts) badges.push(`<span class="badge bad">♥ ×${r.hearts}</span>`);
+    if(r.zeroBonus<0) badges.push(`<span class="badge good">0 Cards −5</span>`);
+    if(gameOver&&G.scores[i]===minScore) badges.push(`<span class="badge good">🏆 Winner</span>`);
+    if(gameOver&&G.scores[i]===maxScore&&maxScore>=100) badges.push(`<span class="badge bad">💀 100+ Loses</span>`);
+    if(!badges.length) badges.push(`<span class="badge">Clean round</span>`);
+    const cls=gameOver?(G.scores[i]===minScore?"winner":(G.scores[i]===maxScore&&maxScore>=100?"loser":"")):"";
+    return `<div class="scorecard ${cls}">
+      <div class="nm"><span>${escapeHTML(seatConfig[i].name)}${seatConfig[i].type==="ai"?" 🤖":""}</span><span>${G.scores[i]} pts</span></div>
+      <div class="delta ${r.delta<0?"neg":""}">${r.delta>=0?"+":""}${r.delta}</div>
+      <div class="badges">${badges.join("")}</div>
+      <div class="bar"><i style="width:${Math.max(0,Math.min(100,G.scores[i]))}%"></i></div>
+      <div class="bartxt">${G.scores[i]} / 100 · ${r.tricks} trick${r.tricks===1?"":"s"} won</div>
+    </div>`;
+  }).join("");
+  $("nextRoundBtn").textContent=gameOver?"♠ NEW MATCH":"DEAL NEXT ROUND";
+  $("scoreOverlay").classList.add("show");
+}
+$("nextRoundBtn").addEventListener("click",()=>{
+  if(typeof NET!=="undefined" && NET.role){
+    sfx.tap();
+    if(NET.role==="host"){ $("scoreOverlay").classList.remove("show"); NET.room.nextRound(); }
+    else { sendToHost({v:P2P_PROTOCOL_VERSION,type:"rematch"}); toast("Asked the host for the next round…"); }
+    return;
+  }
+  $("scoreOverlay").classList.remove("show"); sfx.tap();
+  if(G.scores.some(s=>s>=100)) startMatch(); else startRound();
+});
+
+/* ---------- Ledger ---------- */
+function showLedger(){
+  const order=[0,1,2,3].sort((a,b)=>G.scores[a]-G.scores[b]);
+  let html=`<table><tr><th>Standing</th><th>Total</th><th>This Round</th></tr>`+
+    order.map((s,i)=>`<tr><td>${i+1}. ${escapeHTML(seatConfig[s].name)}${seatConfig[s].type==="ai"?" 🤖":""}</td><td><b>${G.scores[s]}</b></td><td>+${G.roundTaken[s]}</td></tr>`).join("")+`</table>`;
+  if(G.history.length){
+    html+=`<h2 style="margin-top:18px;font-size:18px">Round History</h2><table><tr><th>Round</th>`+
+      seatConfig.map(s=>`<th>${escapeHTML(s.name)}</th>`).join("")+`</tr>`+
+      G.history.map(h=>`<tr><td>${h.round}</td>`+h.deltas.map((d,i)=>`<td>${d>=0?"+":""}${d} <span style="opacity:.6">(${h.totals[i]})</span></td>`).join("")+`</tr>`).join("")+`</table>`;
+  } else html+=`<p style="text-align:center;margin-top:14px;opacity:.7">No completed rounds yet.</p>`;
+  $("ledgerBody").innerHTML=html;
+  $("ledgerOverlay").classList.add("show");
+}
+$("ledgerBtn").addEventListener("click",()=>{ sfx.tap(); showLedger(); });
+$("rulesBtn").addEventListener("click",()=>{ sfx.tap(); $("rulesOverlay").classList.add("show"); });
+$("soundBtn").addEventListener("click",()=>{ settings.sound=!settings.sound; if(settings.sound)sfx.tap(); render(); });
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("show")));
+
+/* ---------- Lobby ---------- */
+const TOGGLES=[["safeT1","🛡 Safe Trick 1"],["oneTap","👆 1-Tap Play"],["sound","🔊 Sound"],["vibrate","📳 Vibration"]];
+function renderLobby(){
+  document.querySelectorAll(".modebtn").forEach(b=>b.classList.toggle("sel",b.dataset.mode===settings.mode));
+  const online = settings.mode==="p2p"||settings.mode==="quick";
+  $("p2pPanel").classList.toggle("show",online);
+  $("seatEditors").style.display=online?"none":"";
+  $("dealBtn").style.display=online?"none":"";
+  if(online && typeof updateP2PPanel==="function") updateP2PPanel();
+  $("seatEditors").innerHTML=seatConfig.map((s,i)=>`
+    <div class="seatedit">
+      <div class="who">${avatarHTML(i)}<input id="name-${i}" maxlength="14" autocomplete="off" enterkeyhint="done" value="${escapeHTML(s.name)}" aria-label="Player ${i+1} name"></div>
+      <div class="typetoggle">
+        <button data-seat="${i}" data-type="human" class="${s.type==="human"?"sel":""}">🧑 Human</button>
+        <button data-seat="${i}" data-type="ai" class="${s.type==="ai"?"sel":""}">🤖 AI</button>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".typetoggle button").forEach(b=>b.addEventListener("click",()=>{
+    readLobbyNames();
+    seatConfig[+b.dataset.seat].type=b.dataset.type;
+    if(settings.mode==="solo" && b.dataset.type==="human" && +b.dataset.seat!==0) settings.mode="pass";
+    sfx.tap(); renderLobby();
+  }));
+  $("toggleBox").innerHTML=TOGGLES.map(([k,label])=>
+    `<div class="toggle ${settings[k]?"on":""}" data-toggle="${k}"><span>${label}</span><span class="switch"></span></div>`).join("");
+  document.querySelectorAll("[data-toggle]").forEach(el=>el.addEventListener("click",()=>{
+    settings[el.dataset.toggle]=!settings[el.dataset.toggle]; sfx.tap(); renderLobby(); render();
+  }));
+}
+function readLobbyNames(){
+  seatConfig.forEach((s,i)=>{ const inp=$("name-"+i); if(inp) s.name=inp.value.trim()||DEFAULT_NAMES[i]; });
+}
+document.querySelectorAll(".modebtn").forEach(b=>b.addEventListener("click",()=>{
+  readLobbyNames(); settings.mode=b.dataset.mode;
+  if(settings.mode==="solo") seatConfig.forEach((s,i)=>s.type=i===0?"human":"ai");
+  else if(settings.mode==="pass") seatConfig.forEach(s=>s.type="human");
+  sfx.tap(); renderLobby();
+}));
+$("settingsBtn").addEventListener("click",()=>{ flowToken++; sfx.tap(); renderLobby(); $("lobbyOverlay").classList.add("show"); });
+$("lobbyClose").addEventListener("click",()=>{
+  $("lobbyOverlay").classList.remove("show");
+  if(G.phase==="playing") advance(); else render();
+});
+$("dealBtn").addEventListener("click",()=>{
+  if(settings.mode==="p2p"||settings.mode==="quick") return;
+  readLobbyNames();
+  if(settings.mode==="solo") seatConfig.forEach((s,i)=>s.type=i===0?"human":"ai");
+  if(humanCount()===0) seatConfig[0].type="human";
+  ac(); sfx.tap();
+  $("lobbyOverlay").classList.remove("show");
+  startMatch();
+});
+
+
+/* ================= P2P TRANSPORT (WebRTC via PeerJS) =================
+   PeerJS's public cloud broker is used ONLY for signaling — introducing the
+   browsers to each other. Every game message then travels directly between
+   browsers over WebRTC DataChannels. No server of ours runs game logic.
+   STUN helps peers find a direct path through NAT. Some strict/symmetric
+   NATs cannot connect directly and need a TURN relay: add free TURN
+   credentials (e.g. from metered.ca / Cloudflare) to turnServers below —
+   that is the only place you need to change. */
+const P2P_CONFIG = {
+  iceServers: [
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"},
+    {urls:"stun:stun.cloudflare.com:3478"}
+  ],
+  // Free public TURN (OpenRelay / metered.ca). Relay only forwards encrypted
+  // DTLS traffic — it cannot read cards. Best-effort free service; replace
+  // with your own coturn for reliability. Direct paths are always preferred
+  // (iceTransportPolicy:"all"); TURN is only the strict-NAT fallback.
+  turnServers: [
+    {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+    {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
+    {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}
+  ],
+  publicSlots: 8,
+  publicCountdownSecs: 25
+};
+function peerOptions(){
+  return {debug:0, config:{iceServers:[...P2P_CONFIG.iceServers, ...P2P_CONFIG.turnServers],
+    iceTransportPolicy:"all",bundlePolicy:"max-bundle"}};
+function rtcConfig(){
+  return {iceServers:[...P2P_CONFIG.iceServers,...P2P_CONFIG.turnServers],
+    iceTransportPolicy:"all",bundlePolicy:"max-bundle"};
+}
+}
+function roomPeerId(code){ return "kali-begam-room-"+code; }
+function publicPeerId(slot){ return "kali-begam-public-"+slot; }
+function storeGet(k){ try{ return localStorage.getItem(k)||""; }catch(e){ return ""; } }
+function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+const NET = {
+  role:null, peer:null, room:null, conns:new Map(), hostConn:null,
+  mySeat:0, code:"", publicSlot:0, name:"", started:false,
+  token: storeGet("kb-p2p-token") || ("t"+Math.random().toString(36).slice(2)+Date.now().toString(36)),
+  joinResolve:null, pingTimer:null, hostCheckTimer:null, countdownTimer:null,
+  countdownLeft:0, lastPong:0, reconnecting:false, prevTrickIds:"", status:"",
+  manualPcs:[], manualPendingPc:null, fairSeed:"", fairRound:-1, fairStage:"", diag:""
+};
+storeSet("kb-p2p-token", NET.token);
+
+let toastTimer=null;
+function toast(msg,ms){
+  const el=$("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"), ms||3200);
+}
+function p2pStatus(msg){
+  const pill=$("connPill");
+  // No hosting/room/fair-deal banner during gameplay — commit-reveal runs
+  // silently; only the turn indicator shows. Lobby still shows room code.
+  if(NET.started){ NET.status=""; $("p2pStatus").textContent="";
+    pill.textContent=""; pill.classList.remove("show"); return; }
+  NET.status=msg; $("p2pStatus").textContent=msg;
+  if(NET.role){ pill.textContent=(NET.role==="host"?"🏠 Hosting":"🔗 Connected")+
+    (NET.code?" · Room "+NET.code:NET.publicSlot?" · Public #"+NET.publicSlot:"")+(msg?" · "+msg:"");
+    pill.classList.add("show"); }
+  else pill.classList.remove("show");
+}
+function updateDiag(){
+  const el=$("connDiag"); if(el) el.textContent=NET.diag||"";
+}
+async function diagnoseConnection(pc,label){
+  if(!pc||!pc.getStats) return;
+  try{
+    const stats=await pc.getStats();
+    let pair=null; const cands={};
+    stats.forEach(r=>{ if(r.type==="local-candidate"||r.type==="remote-candidate") cands[r.id]=r;
+      if(r.type==="candidate-pair"&&(r.nominated||r.selected)&&r.state==="succeeded") pair=r; });
+    if(pair){
+      const local=cands[pair.localCandidateId],remote=cands[pair.remoteCandidateId];
+      const type=(local&&local.candidateType)||"unknown";
+      NET.diag="Connection: "+(type==="relay"?"via TURN relay (encrypted, relay cannot read cards)"
+        :"direct peer-to-peer ("+type+")")+(label?" · "+label:"");
+    } else NET.diag="Connection: established (path type unavailable)";
+  }catch(e){ NET.diag="Connection: established"; }
+  updateDiag();
+}
+function showManualPanel(reason){
+  settings.mode="p2p"; renderLobby();
+  $("manualPanel").classList.add("show");
+  if(reason) p2pStatus(reason+" Try the invite link text instead.");
+}
+function p2pName(){
+  const n=($("p2pName").value||"").trim().slice(0,14) || seatConfig[0].name || "Player";
+  NET.name=n; storeSet("kb-p2p-name",n); return n;
+}
+function updateP2PPanel(lobby){
+  const inRoom=!!NET.role;
+  $("p2pRoomInfo").classList.toggle("show",inRoom);
+  $("createRoomBtn").disabled=inRoom; $("joinRoomBtn").disabled=inRoom; $("quickMatchBtn").disabled=inRoom;
+  if(inRoom){
+    $("p2pBigCode").textContent=NET.code||("PUB "+NET.publicSlot);
+    $("startOnlineBtn").style.display=(NET.role==="host"&&!NET.started)?"":"none";
+    $("copyInviteBtn").style.display=NET.code?"":"none";
+    $("shareWaBtn").style.display=NET.code?"":"none";
+    $("nativeShareBtn").style.display=NET.code?"":"none";
+  }
+  const seats=(lobby&&lobby.seats)||(NET.room?NET.room.publicSeats():null);
+  if(seats){
+    $("p2pPlayers").innerHTML=seats.map((s,i)=>{
+      const label=s.type==="open"?"Waiting for player…":escapeHTML(s.name)+(s.type==="ai"?" 🤖":"");
+      const sub=i===0?"Host":s.type==="open"?"Open seat":s.type==="ai"?(NET.started?"AI bot":"AI fills at start"):
+        (s.connected?"Connected":"Disconnected — AI covering");
+      return `<div class="p2pseat">${label}<small>${sub}${i===NET.mySeat?" · You":""}</small></div>`;
+    }).join("");
+  }
+  if(NET.status) $("p2pStatus").textContent=NET.status;
+}
+function peerUnavailable(){
+  if(typeof Peer==="undefined"){
+    showManualPanel("Signaling library could not load.");
+    toast("Connection failed — try the invite link text.");
+    return true;
+  }
+  return false;
+}
+function cleanupNET(keepStatus){
+  clearInterval(NET.pingTimer); clearInterval(NET.hostCheckTimer); clearInterval(NET.countdownTimer);
+  NET.pingTimer=NET.hostCheckTimer=NET.countdownTimer=null;
+  try{ NET.conns.forEach(c=>c.close()); }catch(e){}
+  try{ if(NET.hostConn) NET.hostConn.close(); }catch(e){}
+  try{ if(NET.peer) NET.peer.destroy(); }catch(e){}
+  try{ NET.manualPcs.forEach(pc=>pc.close()); }catch(e){}
+  try{ if(NET.manualPendingPc) NET.manualPendingPc.close(); }catch(e){}
+  NET.manualPcs=[]; NET.manualPendingPc=null; NET.diag=""; updateDiag();
+  NET.role=null; NET.peer=null; NET.room=null; NET.conns=new Map(); NET.hostConn=null;
+  NET.started=false; NET.code=""; NET.publicSlot=0; NET.mySeat=0; NET.reconnecting=false;
+  if(!keepStatus) NET.status="";
+  p2pStatus(NET.status); updateP2PPanel();
+}
+
+/* ---------- Snapshot application (host local view + guests) ---------- */
+function applySnapshot(snap){
+  settings.mode = snap.publicRoom ? "quick" : "p2p";
+  settings.safeT1 = snap.safeT1;
+  seatConfig = snap.seats.map(s=>({name:s.name||"—",type:s.type==="human"?"human":"ai"}));
+  const st=snap.state;
+  G={round:st.round,scores:st.scores,history:st.history,
+     hands:st.handCounts.map((n,i)=> i===snap.yourSeat ? st.ownHand.slice()
+        : Array.from({length:n},()=>({suit:"clubs",rank:2,id:"back"}))),
+     trick:st.trick,turn:st.turn,leader:st.leader,heartsBroken:st.heartsBroken,
+     trickNumber:st.trickNumber,wonCards:[[],[],[],[]],tricksWon:st.tricksWon,
+     roundTaken:st.roundTaken,queenPlayed:st.queenPlayed,phase:st.phase,
+     lastWinner:st.lastWinner};
+  NET.started=snap.started; NET.mySeat=snap.yourSeat;
+  if(snap.started) p2pStatus(""); // clear any lobby banner at game start
+  dealing=!!st.dealing; shieldFor=-1;
+  bonusSeats=new Set(st.lastResults?st.lastResults.map((r,i)=>r.zeroBonus<0?i:-1).filter(i=>i>=0):[]);
+  // Sound/shake cues for newly played cards (incl. remote plays)
+  const ids=st.trick.map(p=>p.seat+":"+p.card.id).join(",");
+  if(ids && ids!==NET.prevTrickIds){
+    const fresh=st.trick.filter(p=>!NET.prevTrickIds.includes(p.seat+":"+p.card.id));
+    if(fresh.some(p=>isQueenSpades(p.card))){
+      sfx.queen(); buzz([60,40,180]);
+      $("table").classList.remove("shake"); void $("table").offsetWidth; $("table").classList.add("shake");
+    } else if(fresh.length){ sfx.flick(); }
+    if(st.dealing) sfx.deal();
+  }
+  NET.prevTrickIds=ids;
+  // Fair-deal participation (guests): commit, then reveal to host only.
+  if(NET.role==="guest" && st.fair){
+    if(st.fair.phase==="committing" && NET.fairRound!==st.round){
+      NET.fairRound=st.round; NET.fairStage="committed";
+      NET.fairSeed=fairRandomSeed();
+      sendToHost({v:P2P_PROTOCOL_VERSION,type:"seedCommit",commitment:seedCommitment(NET.fairSeed)});
+    } else if(st.fair.phase==="revealing" && NET.fairStage==="committed" && NET.fairRound===st.round){
+      NET.fairStage="revealed";
+      sendToHost({v:P2P_PROTOCOL_VERSION,type:"seedReveal",seed:NET.fairSeed});
+    }
+  }
+  if(st.phase==="dealing" && NET.prevPhase!=="dealing"){ sfx.deal(); buzz([12,40,12]); }
+  NET.prevPhase=st.phase;
+  render();
+  if(st.phase==="sweep" && st.sweepWinner>=0){
+    const pos=displayPos(st.sweepWinner);
+    $("trick").classList.add("sweep-"+pos);
+    const av=$("avatar-"+st.sweepWinner); if(av) av.classList.add("pop");
+    const pts=st.trick.reduce((sum,p)=>sum+cardPoints(p.card),0);
+    if(pts>0){ sfx.chime(); buzz([40,60,40]); }
+  }
+  if(st.phase==="roundover" && st.lastResults){
+    showScorecard(st.lastResults, st.gameOver);
+    const auditEl=$("auditLine");
+    if(st.audit){
+      const verdict=verifyRoundAudit(st.audit);
+      auditEl.className=verdict.ok?"ok":"bad";
+      auditEl.textContent=verdict.ok
+        ? "Round verified ✓ — deck, hands, moves and scores all match the commit-reveal audit."
+        : "⚠ AUDIT FAILED — possible tampering: "+verdict.problems.join("; ");
+    } else { auditEl.className=""; auditEl.textContent=""; }
+    $("nextRoundBtn").textContent = NET.role==="host"
+      ? (st.gameOver?"♠ NEW MATCH":"DEAL NEXT ROUND")
+      : "⏳ WAITING FOR HOST…";
+    if(st.lastResults.some((r,i)=>r.zeroBonus<0&&i===NET.mySeat)){ sfx.bonus(); buzz([30,60,30,60,60]); }
+  } else {
+    $("scoreOverlay").classList.remove("show");
+  }
+  if(snap.started) $("lobbyOverlay").classList.remove("show");
+  updateP2PPanel(snap);
+}
+function onOnlineHandCard(cardId,el){
+  const seat=NET.mySeat;
+  if(G.phase!=="playing"||G.turn!==seat) return;
+  const card=G.hands[seat].find(c=>c.id===cardId); if(!card) return;
+  const legal=legalMoves(G.hands[seat],G.trick,ctx());
+  if(!legal.some(c=>c.id===cardId)){
+    el.classList.remove("wobble"); void el.offsetWidth; el.classList.add("wobble");
+    sfx.invalid(); buzz([30,50,30]); return;
+  }
+  if(settings.oneTap) playOnline(card);
+  else if(selectedCardId===cardId) playOnline(card);
+  else { selectedCardId=cardId; sfx.tap(); buzz(15); render(); }
+}
+function playOnline(card){
+  selectedCardId=null;
+  if(NET.role==="host"){
+    const r=NET.room.play(0,card.id);
+    if(!r.ok) toast(r.message||"Illegal move.");
+  } else if(NET.role==="guest"){
+    sendToHost({v:P2P_PROTOCOL_VERSION,type:"play",cardId:card.id});
+  }
+}
+function sendToHost(msg){
+  if(NET.hostConn && NET.hostConn.open) NET.hostConn.send(msg);
+}
+
+/* ---------- Host ---------- */
+function hostChanged(room){
+  // Broadcast lobby + per-guest sanitized snapshots (never other hands).
+  NET.conns.forEach((conn,seat)=>{
+    if(!conn.open) return;
+    conn.send(room.lobbyState());
+    if(room.started) conn.send(room.snapshotFor(seat));
+  });
+  applySnapshot(room.snapshotFor(0));
+  if(room.publicRoom && !room.started && room.humanCount()>=4){
+    p2pStatus("Table full — starting!");
+    clearInterval(NET.countdownTimer);
+    setTimeout(()=>{ if(NET.room===room && !room.started) room.start(); },600);
+  }
+}
+function setupGuestConn(conn){
+  conn.on("data",msg=>{
+    conn._lastSeen=Date.now();
+    if(!msg || msg.v!==P2P_PROTOCOL_VERSION) return;
+    if(msg.type==="hello"){
+      const r=NET.room.join(msg.name,msg.token);
+      if(!r.ok){ conn.send({v:P2P_PROTOCOL_VERSION,type:"rejected",error:r.error,message:r.message});
+        setTimeout(()=>{ try{conn.close();}catch(e){} },250); return; }
+      conn._seat=r.seat; NET.conns.set(r.seat,conn);
+      conn.send({v:P2P_PROTOCOL_VERSION,type:"welcome",seat:r.seat,code:NET.code,
+        publicRoom:NET.room.publicRoom,rejoined:r.rejoined});
+      conn.send(NET.room.lobbyState());
+      if(NET.room.started) conn.send(NET.room.snapshotFor(r.seat));
+      toast((msg.name||"A player")+(r.rejoined?" rejoined":" joined")+" the room 🎉");
+      hostChanged(NET.room);
+    } else if(conn._seat===undefined){
+      return;
+    } else if(msg.type==="seedCommit"){
+      NET.room.submitSeedCommit(conn._seat,msg.commitment);
+    } else if(msg.type==="seedReveal"){
+      const r=NET.room.submitSeedReveal(conn._seat,msg.seed);
+      if(!r.ok) conn.send({v:P2P_PROTOCOL_VERSION,type:"rejected",error:r.error,message:r.message||"Seed rejected."});
+    } else if(msg.type==="play"){
+      const r=NET.room.play(conn._seat,msg.cardId);
+      if(!r.ok) conn.send({v:P2P_PROTOCOL_VERSION,type:"rejected",error:r.error,message:r.message});
+    } else if(msg.type==="ping"){
+      conn.send({v:P2P_PROTOCOL_VERSION,type:"pong",t:msg.t});
+    } else if(msg.type==="rematch"){
+      toast(seatConfig[conn._seat].name+" is ready for the next round ▶");
+    } else if(msg.type==="leave"){
+      const seat=conn._seat; NET.conns.delete(seat); NET.room.leave(seat);
+      toast("A player left — AI covers their seat.");
+    }
+  });
+  conn.on("close",()=>{
+    if(conn._seat!==undefined && NET.conns.get(conn._seat)===conn){
+      NET.conns.delete(conn._seat);
+      if(NET.room){ NET.room.leave(conn._seat); toast("A player disconnected — AI covers their seat."); }
+    }
+  });
+  conn.on("error",()=>{});
+}
+function createHostRoom(code,publicSlot,attempt){
+  return new Promise(resolve=>{
+    if(peerUnavailable()){ resolve({ok:false,reason:"no-peerjs"}); return; }
+    cleanupNET(true);
+    const name=p2pName();
+    const id=publicSlot?publicPeerId(publicSlot):roomPeerId(code);
+    p2pStatus(publicSlot?"Opening public table #"+publicSlot+"…":"Creating room "+code+"…");
+    const peer=new Peer(id,peerOptions());
+    NET.peer=peer;
+    let settled=false;
+    const done=r=>{ if(!settled){ settled=true; resolve(r); } };
+    peer.on("open",()=>{
+      if(settled){ try{peer.destroy();}catch(e){} return; }
+      NET.role="host"; NET.mySeat=0; NET.code=code||""; NET.publicSlot=publicSlot||0;
+      NET.room=new HostRoom({hostName:name,safeT1:settings.safeT1,publicRoom:!!publicSlot,
+        onChange:hostChanged});
+      peer.on("connection",setupGuestConn);
+      // Heartbeat watch: silent guests become AI-covered seats.
+      NET.hostCheckTimer=setInterval(()=>{
+        const now=Date.now();
+        NET.conns.forEach((conn,seat)=>{
+          if(conn._lastSeen && now-conn._lastSeen>22000){ try{conn.close();}catch(e){} }
+        });
+      },6000);
+      p2pStatus(publicSlot?"Public table open — waiting for players…":
+        "Room "+code+" open — share the code!");
+      updateP2PPanel(NET.room.lobbyState());
+      applySnapshot(NET.room.snapshotFor(0));
+      if(publicSlot) startPublicCountdown();
+      done({ok:true});
+    });
+    peer.on("error",err=>{
+      if(err.type==="unavailable-id"){
+        try{peer.destroy();}catch(e){}
+        if(publicSlot){ done({ok:false,reason:"slot-taken"}); }
+        else if((attempt||0)<8){
+          const next=String(Math.floor(Math.random()*10000)).padStart(4,"0");
+          createHostRoom(next,0,(attempt||0)+1).then(done);
+        } else { p2pStatus("Could not get a room code — try again."); done({ok:false,reason:"code"}); }
+      } else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+        showManualPanel("Signaling broker unreachable.");
+        done({ok:false,reason:"network"});
+      }
+    });
+    peer.on("disconnected",()=>{ p2pStatus("Reconnecting to signaling…");
+      try{ peer.reconnect(); }catch(e){} });
+    setTimeout(()=>{ if(!settled) showManualPanel("Signaling broker timed out.");
+      done({ok:false,reason:"timeout"}); },12000);
+  });
+}
+function startPublicCountdown(){
+  NET.countdownLeft=P2P_CONFIG.publicCountdownSecs;
+  clearInterval(NET.countdownTimer);
+  NET.countdownTimer=setInterval(()=>{
+    if(!NET.room || NET.room.started){ clearInterval(NET.countdownTimer); return; }
+    NET.countdownLeft--;
+    p2pStatus("Public table — starting in "+NET.countdownLeft+"s ("+
+      NET.room.humanCount()+"/4 humans, AI fills the rest)");
+    if(NET.countdownLeft<=0){
+      clearInterval(NET.countdownTimer);
+      if(NET.room && !NET.room.started) NET.room.start();
+    }
+  },1000);
+}
+
+/* ---------- Guest ---------- */
+function joinRoom(code,publicSlot,timeoutMs){
+  return new Promise(resolve=>{
+    if(peerUnavailable()){ resolve({ok:false,reason:"no-peerjs"}); return; }
+    cleanupNET(true);
+    const name=p2pName();
+    const hostId=publicSlot?publicPeerId(publicSlot):roomPeerId(code);
+    p2pStatus(publicSlot?"Trying public table #"+publicSlot+"…":"Connecting to room "+code+"…");
+    const peer=new Peer(peerOptions());
+    NET.peer=peer;
+    let settled=false, welcomed=false;
+    const done=r=>{ if(!settled){ settled=true; resolve(r); } };
+    const failTimer=setTimeout(()=>{
+      if(!welcomed){ showManualPanel("No answer — room not found, host offline, or NAT blocked the direct connection.");
+        cleanupNET(true); done({ok:false,reason:"timeout"}); }
+    },timeoutMs||11000);
+    peer.on("open",()=>{
+      const conn=peer.connect(hostId,{reliable:true,metadata:{name}});
+      NET.hostConn=conn;
+      conn.on("open",()=>{
+        conn.send({v:P2P_PROTOCOL_VERSION,type:"hello",name,token:NET.token});
+      });
+      conn.on("data",msg=>handleGuestMessage(msg,{code,publicSlot,
+        isWelcomed:()=>welcomed,setWelcomed:()=>{welcomed=true;},
+        done,clearFail:()=>clearTimeout(failTimer),conn}));
+      conn.on("close",()=>{
+        if(welcomed && NET.role==="guest"){
+          clearInterval(NET.pingTimer);
+          cleanupNET(true);
+          p2pStatus("Host left — the room has ended. Create or join another room.");
+          toast("Host left — room ended.",4500);
+          renderLobby(); $("lobbyOverlay").classList.add("show");
+        }
+      });
+      conn.on("error",()=>{});
+    });
+    peer.on("error",err=>{
+      if(err.type==="peer-unavailable" && !welcomed){
+        clearTimeout(failTimer);
+        p2pStatus(publicSlot?"No public table there yet.":"Room not found — check the code and that the host is online.");
+        cleanupNET(true); done({ok:false,reason:"not-found"});
+      } else if((err.type==="network"||err.type==="server-error") && !welcomed){
+        clearTimeout(failTimer);
+        showManualPanel("Signaling broker unreachable.");
+        cleanupNET(true); done({ok:false,reason:"network"});
+      }
+    });
+    peer.on("disconnected",()=>{ try{ peer.reconnect(); }catch(e){} });
+  });
+}
+
+function handleGuestMessage(msg,ctx){
+  if(!msg || msg.v!==P2P_PROTOCOL_VERSION) return;
+  if(msg.type==="welcome"){
+    ctx.setWelcomed(); ctx.clearFail();
+    NET.role="guest"; NET.mySeat=msg.seat; NET.code=ctx.code||"";
+    NET.publicSlot=ctx.publicSlot||0; NET.lastPong=Date.now();
+    p2pStatus(msg.rejoined?"Rejoined — your seat is restored.":"Connected directly to the host 🎉");
+    if(!ctx.manual) startGuestHeartbeat(ctx.code,ctx.publicSlot);
+    else { clearInterval(NET.pingTimer);
+      NET.pingTimer=setInterval(()=>sendToHost({v:P2P_PROTOCOL_VERSION,type:"ping",t:Date.now()}),5000); }
+    if(ctx.conn&&ctx.conn.peerConnection) diagnoseConnection(ctx.conn.peerConnection);
+    updateP2PPanel();
+    ctx.done({ok:true});
+  } else if(msg.type==="lobby"){
+    seatConfig=msg.seats.map(s=>({name:s.name||"—",type:s.type==="human"?"human":"ai"}));
+    updateP2PPanel(msg);
+    if(!NET.started) p2pStatus("In the lobby — waiting for the host to start…");
+  } else if(msg.type==="snapshot"){
+    applySnapshot(msg);
+    if(G.phase==="playing") p2pStatus(G.turn===NET.mySeat?"Your turn":"Waiting for "+seatConfig[G.turn].name+"…");
+  } else if(msg.type==="rejected"){
+    if(!ctx.isWelcomed()){ ctx.clearFail();
+      p2pStatus(msg.message||"Could not join that room.");
+      cleanupNET(true); ctx.done({ok:false,reason:msg.error||"rejected"}); }
+    else toast(msg.message||"Move rejected by host.");
+  } else if(msg.type==="pong"){
+    NET.lastPong=Date.now();
+  }
+}
+
+function startGuestHeartbeat(code,publicSlot){
+  clearInterval(NET.pingTimer);
+  NET.pingTimer=setInterval(()=>{
+    sendToHost({v:P2P_PROTOCOL_VERSION,type:"ping",t:Date.now()});
+    if(Date.now()-NET.lastPong>16000 && !NET.reconnecting){
+      NET.reconnecting=true;
+      p2pStatus("Connection lost — reconnecting…");
+      const seat=NET.mySeat;
+      joinRoom(code,publicSlot,9000).then(r=>{
+        NET.reconnecting=false;
+        if(r.ok) toast("Reconnected — seat restored.");
+        else p2pStatus("Could not reconnect. Rejoin with the same code + name to reclaim your seat.");
+      });
+    }
+  },5000);
+}
+
+/* ---------- Quick Match (public slots, no matchmaking server) ---------- */
+async function quickMatch(){
+  if(NET.role) return;
+  settings.mode="quick"; renderLobby();
+  p2pStatus("Searching public tables…");
+  for(let slot=1;slot<=P2P_CONFIG.publicSlots;slot++){
+    const joined=await joinRoom("",slot,4200);
+    if(joined.ok){ toast("Joined a public table ⚡"); return; }
+    if(joined.reason==="full"||joined.reason==="started") continue;
+    if(joined.reason==="not-found"||joined.reason==="timeout"){
+      const hosted=await createHostRoom("",slot,0);
+      if(hosted.ok){ toast("You opened a public table — players can quick-match into it ⚡"); return; }
+      if(hosted.reason==="slot-taken"){
+        const retry=await joinRoom("",slot,4200);
+        if(retry.ok) return;
+        continue;
+      }
+      if(hosted.reason==="network"||hosted.reason==="no-peerjs") return;
+    }
+    if(joined.reason==="network"||joined.reason==="no-peerjs") return;
+  }
+  p2pStatus("All public tables are busy right now — try again in a moment, or create a friends room.");
+}
+
+
+/* ---------- Manual signaling (ZERO services): copy-paste SDP codes ----------
+   Host generates invite link text (SDP offer + ICE candidates, gzip/base64url),
+   sends it through any chat; guest pastes it and returns reply text
+   (SDP answer); host pastes the reply. The introduction channel is the
+   users' own chat — no signaling service exists in this path at all.
+   Same versioned message protocol runs over the resulting DataChannel. */
+function dcAdapter(dc,pc){
+  const handlers={};
+  const conn={open:false,peerConnection:pc,
+    send(obj){ if(dc.readyState==="open") dc.send(JSON.stringify(obj)); },
+    close(){ try{dc.close();}catch(e){} },
+    on(ev,fn){ handlers[ev]=fn; }};
+  dc.onopen=()=>{ conn.open=true; diagnoseConnection(pc,"manual invite");
+    if(handlers.open) handlers.open(); };
+  dc.onmessage=e=>{ let msg=null; try{ msg=JSON.parse(e.data); }catch(err){}
+    if(msg&&handlers.data) handlers.data(msg); };
+  dc.onclose=()=>{ conn.open=false; if(handlers.close) handlers.close(); };
+  dc.onerror=()=>{ if(handlers.error) handlers.error(); };
+  return conn;
+}
+function waitIceComplete(pc,timeoutMs){
+  return new Promise(resolve=>{
+    if(pc.iceGatheringState==="complete") return resolve();
+    const timer=setTimeout(resolve,timeoutMs||5000);
+    pc.addEventListener("icegatheringstatechange",()=>{
+      if(pc.iceGatheringState==="complete"){ clearTimeout(timer); resolve(); }
+    });
+  });
+}
+function ensureManualHost(){
+  if(NET.role==="host"&&NET.room) return NET.room;
+  cleanupNET(true);
+  NET.role="host"; NET.mySeat=0; NET.code=""; NET.publicSlot=0;
+  NET.room=new HostRoom({hostName:p2pName(),safeT1:settings.safeT1,publicRoom:false,
+    onChange:hostChanged});
+  p2pStatus("Manual room open — create invite link text for each friend.");
+  updateP2PPanel(NET.room.lobbyState());
+  applySnapshot(NET.room.snapshotFor(0));
+  return NET.room;
+}
+async function manualCreateOffer(){
+  ensureManualHost();
+  const pc=new RTCPeerConnection(rtcConfig());
+  NET.manualPcs.push(pc); NET.manualPendingPc=pc;
+  const dc=pc.createDataChannel("kali-begam",{ordered:true});
+  const conn=dcAdapter(dc,pc);
+  setupGuestConn(conn);
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==="failed"){
+      p2pStatus("Manual connection failed (strict NAT?) — retrying with ICE restart…");
+      try{ pc.restartIce(); }catch(e){}
+      setTimeout(()=>{ if(pc.connectionState==="failed")
+        p2pStatus("Still blocked. TURN relay is enabled; if this persists, try another network or the room-code path."); },6000);
+    }
+  };
+  const offer=await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  p2pStatus("Gathering network candidates…");
+  await waitIceComplete(pc,5000);
+  const code=await encodeManualCode({kind:"offer",v:1,sdp:pc.localDescription.sdp});
+  $("manualCode").value=code;
+  p2pStatus("Invite link text ready ("+code.length+" chars) — send it to your friend, then paste their reply text here.");
+  return code;
+}
+async function manualCreateAnswer(){
+  const payload=await decodeManualCode($("manualCode").value);
+  if(payload.kind!=="offer") throw new Error("That text is not a host invite.");
+  cleanupNET(true);
+  const pc=new RTCPeerConnection(rtcConfig());
+  NET.manualPcs.push(pc);
+  pc.ondatachannel=e=>{
+    const conn=dcAdapter(e.channel,pc);
+    NET.hostConn=conn;
+    let welcomed=false;
+    conn.on("open",()=>{
+      conn.send({v:P2P_PROTOCOL_VERSION,type:"hello",name:p2pName(),token:NET.token});
+    });
+    conn.on("data",msg=>handleGuestMessage(msg,{code:"",publicSlot:0,manual:true,
+      isWelcomed:()=>welcomed,setWelcomed:()=>{welcomed=true;},
+      done:()=>{},clearFail:()=>{}}));
+    conn.on("close",()=>{
+      if(welcomed&&NET.role==="guest"){ cleanupNET(true);
+        p2pStatus("Host left — the room has ended.");
+        renderLobby(); $("lobbyOverlay").classList.add("show"); }
+    });
+  };
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==="failed")
+      p2pStatus("Manual connection failed (strict NAT?) — TURN relay is enabled; try again or another network.");
+  };
+  await pc.setRemoteDescription({type:"offer",sdp:payload.sdp});
+  const answer=await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+  p2pStatus("Gathering network candidates…");
+  await waitIceComplete(pc,5000);
+  const code=await encodeManualCode({kind:"answer",v:1,sdp:pc.localDescription.sdp});
+  $("manualCode").value=code;
+  p2pStatus("Reply text ready ("+code.length+" chars) — send it back to the host. Keep this page open!");
+  return code;
+}
+async function manualAcceptAnswer(){
+  const pc=NET.manualPendingPc;
+  if(!pc) throw new Error("Create the invite link text first (step 1).");
+  const payload=await decodeManualCode($("manualCode").value);
+  if(payload.kind!=="answer") throw new Error("That text is not a guest reply.");
+  await pc.setRemoteDescription({type:"answer",sdp:payload.sdp});
+  NET.manualPendingPc=null;
+  p2pStatus("Connecting directly to your friend…");
+}
+
+/* ---------- Panel wiring ---------- */
+$("createRoomBtn").addEventListener("click",()=>{
+  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
+  createHostRoom(code,0,0);
+});
+$("joinRoomBtn").addEventListener("click",()=>{
+  ac(); sfx.tap();
+  const code=($("p2pCode").value||"").replace(/\D/g,"").slice(0,4);
+  if(code.length!==4){ p2pStatus("Enter the 4-digit room code first."); $("p2pCode").focus(); return; }
+  settings.mode="p2p"; renderLobby();
+  joinRoom(code,0,11000);
+});
+$("p2pCode").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
+$("p2pCode").addEventListener("keydown",e=>{ if(e.key==="Enter") $("joinRoomBtn").click(); });
+$("quickMatchBtn").addEventListener("click",()=>{ ac(); sfx.tap(); quickMatch(); });
+$("startOnlineBtn").addEventListener("click",()=>{
+  if(NET.role==="host" && NET.room && !NET.room.started){
+    clearInterval(NET.countdownTimer); sfx.tap(); NET.started=true; p2pStatus(""); NET.room.start();
+    $("lobbyOverlay").classList.remove("show");
+  }
+});
+$("leaveOnlineBtn").addEventListener("click",()=>{
+  if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"leave"});
+  cleanupNET(true);
+  NET.status=""; p2pStatus("");
+  $("manualPanel").classList.remove("show");
+  settings.mode="solo";
+  renderLobby();
+});
+$("copyInviteBtn").addEventListener("click",async()=>{
+  const text=waInviteText();
+  try{ await navigator.clipboard.writeText(text); toast("Invite copied 📋 — paste it in your WhatsApp group"); }
+  catch(e){ toast("Share this code: "+NET.code,5000); }
+});
+$("manualToggleBtn").addEventListener("click",()=>{
+  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  $("manualPanel").classList.toggle("show");
+});
+$("manualOfferBtn").addEventListener("click",async()=>{
+  ac(); sfx.tap();
+  try{ await manualCreateOffer(); }catch(e){ p2pStatus("Could not create invite: "+e.message); }
+});
+$("manualAnswerBtn").addEventListener("click",async()=>{
+  ac(); sfx.tap();
+  try{ await manualCreateAnswer(); }catch(e){ p2pStatus(e.message); }
+});
+$("manualConnectBtn").addEventListener("click",async()=>{
+  ac(); sfx.tap();
+  try{ await manualAcceptAnswer(); }catch(e){ p2pStatus(e.message); }
+});
+$("manualCopyBtn").addEventListener("click",async()=>{
+  const code=$("manualCode").value.trim();
+  if(!code){ p2pStatus("Create the invite first."); return; }
+  try{ await navigator.clipboard.writeText(code); toast("Code copied 📋 — paste it in your chat"); }
+  catch(e){ $("manualCode").select(); toast("Select and copy the invite text manually."); }
+});
+
+/* ================= WHATSAPP GROUP LINK EDITION ================= */
+const IS_WHATSAPP=/WhatsApp/i.test(navigator.userAgent||"");
+if(IS_WHATSAPP) $("waBadge").classList.add("show");
+function waJoinLink(code){
+  if(location.protocol.startsWith("http"))
+    return location.origin+location.pathname+"?room="+encodeURIComponent(code);
+  return "";
+}
+function waInviteText(){
+  const host=(NET.name||p2pName()||"Your friend");
+  const link=waJoinLink(NET.code);
+  return "♠ *Kali Begam — group game!*\n"+
+    host+" created a room for our group.\n"+
+    "👉 Tap to join: "+(link||"(open the game link)")+"\n"+
+    "🔑 Room code: *"+NET.code+"*\n"+
+    "Dodge the Queen Q♠ = 12 · every ♥ Lal Pan = 1 · 0 tricks = −5 · reach 100 and you lose!\n"+
+    "No install — plays right inside WhatsApp.";
+}
+function openWhatsAppShare(text){
+  const url="https://wa.me/?text="+encodeURIComponent(text);
+  const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function shareInviteNative(){
+  const text=waInviteText(), link=waJoinLink(NET.code);
+  if(navigator.share){
+    try{ await navigator.share({title:"Kali Begam — join our group game",text,url:link||undefined}); return; }
+    catch(e){ if(e&&e.name==="AbortError") return; }
+  }
+  try{ await navigator.clipboard.writeText(text); toast("Invite copied 📋"); }
+  catch(e){ openWhatsAppShare(text); }
+}
+$("waModeBtn").addEventListener("click",()=>{
+  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  $("createWaBtn").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("createWaBtn").addEventListener("click",async()=>{
+  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
+  p2pStatus("Creating room…");
+  const r=await createHostRoom(code,0,0);
+  if(r.ok){
+    p2pStatus("Room ready — share the invite 💬");
+    const b=$("shareWaBtn"); if(b) b.scrollIntoView({behavior:"smooth",block:"center"});
+    toast("Room ready! Share the invite to your group 💬",4500);
+  }
+});
+$("shareWaBtn").addEventListener("click",()=>{ ac(); sfx.tap(); openWhatsAppShare(waInviteText()); });
+$("nativeShareBtn").addEventListener("click",()=>{ ac(); sfx.tap(); shareInviteNative(); });
+
+/* ----- Scorecard image + WhatsApp share ----- */
+function scoreText(data){
+  const lines=data.names.map((n,i)=>{
+    const r=data.results[i];
+    const badges=[r.queen?"Q♠+12":"",r.hearts?"♥×"+r.hearts:"",r.zeroBonus<0?"0 cards −5":""].filter(Boolean).join(" ");
+    return (i+1)+". *"+n+"* — "+data.scores[i]+" pts ("+(r.delta>=0?"+":"")+r.delta+")"+(badges?" "+badges:"");
+  });
+  const link=data.code?waJoinLink(data.code):"";
+  return "♠ *Kali Begam — "+(data.gameOver?"Game Over 🏆":"Round "+data.round+" scorecard")+"*\n"+
+    lines.join("\n")+
+    (data.code?"\n🔑 Room *"+data.code+"*"+(link?" · join: "+link:""):"")+
+    "\nQ♠ = 12 · ♥ = 1 · 100 loses. Who's in for the next round?";
+}
+function drawScorecardCanvas(data){
+  const c=document.createElement("canvas"); c.width=1080; c.height=1080;
+  const x=c.getContext("2d");
+  const g=x.createRadialGradient(540,430,80,540,540,760);
+  g.addColorStop(0,"#1d6a4c"); g.addColorStop(.45,"#165A42"); g.addColorStop(1,"#062117");
+  x.fillStyle=g; x.fillRect(0,0,1080,1080);
+  x.strokeStyle="rgba(255,214,89,.75)"; x.lineWidth=6; x.strokeRect(34,34,1012,1012);
+  x.textAlign="center"; x.fillStyle="#FFD659";
+  x.font="900 92px Georgia,serif"; x.fillText("♠ Q♠",540,150);
+  x.fillStyle="#F7F0E2"; x.font="900 64px Georgia,serif";
+  x.fillText(data.gameOver?"KALI BEGAM — GAME OVER":"KALI BEGAM — ROUND "+data.round,540,238);
+  x.font="34px Georgia,serif"; x.fillStyle="#cfe8d8";
+  x.fillText("Q♠ = 12 · ♥ = 1 · 0 tricks = −5 · 100 loses",540,292);
+  const order=[0,1,2,3].sort((a,b)=>data.scores[a]-data.scores[b]);
+  order.forEach((i,row)=>{
+    const y=360+row*150, r=data.results[i];
+    x.fillStyle=row===0?"rgba(255,214,89,.20)":"rgba(247,240,226,.10)";
+    x.beginPath(); if(x.roundRect) x.roundRect(90,y,900,124,24); else x.rect(90,y,900,124); x.fill();
+    x.strokeStyle=row===0?"#FFD659":"rgba(247,240,226,.35)"; x.lineWidth=3; x.stroke();
+    x.textAlign="left"; x.fillStyle="#F7F0E2"; x.font="bold 46px Georgia,serif";
+    x.fillText((row+1)+". "+data.names[i]+(data.types[i]==="ai"?" 🤖":""),130,y+56);
+    x.font="32px Georgia,serif"; x.fillStyle="#ffb3ab";
+    const badges=[r.queen?"Q♠ +12":"",r.hearts?"♥ ×"+r.hearts:"",r.zeroBonus<0?"0 Cards −5":""].filter(Boolean).join("   ")||"Clean round";
+    x.fillText(badges,130,y+102);
+    x.textAlign="right"; x.fillStyle="#FFD659"; x.font="900 58px Georgia,serif";
+    x.fillText(data.scores[i]+" pts",950,y+62);
+    x.font="bold 34px Georgia,serif"; x.fillStyle=r.delta<0?"#7be495":"#ffb3ab";
+    x.fillText((r.delta>=0?"+":"")+r.delta+" this round",950,y+104);
+  });
+  x.textAlign="center"; x.fillStyle="#F7F0E2"; x.font="bold 38px Georgia,serif";
+  x.fillText(data.code?("Room code "+data.code+" — tap the group link to join"):"Play with your WhatsApp group",540,1010);
+  return c;
+}
+async function shareScorecard(){
+  const data=window.__lastScore; if(!data){ toast("No scorecard yet."); return; }
+  const text=scoreText(data);
+  try{
+    const canvas=drawScorecardCanvas(data);
+    const blob=await new Promise(res=>canvas.toBlob(res,"image/png"));
+    if(blob && navigator.canShare){
+      const file=new File([blob],"kali-begam-scorecard.png",{type:"image/png"});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"Kali Begam scorecard",text});
+        return;
+      }
+    }
+    if(blob){
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="kali-begam-scorecard.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      toast("Scorecard image saved — attach it in the group 📸",4500);
+    }
+  }catch(e){ if(e&&e.name==="AbortError") return; }
+  setTimeout(()=>openWhatsAppShare(text),350);
+}
+$("shareScoreBtn").addEventListener("click",()=>{ ac(); sfx.tap(); shareScorecard(); });
+
+/* ----- WhatsApp WebView hardening: wake lock + visibility reconnect ----- */
+let wakeLock=null;
+async function requestWakeLock(){
+  try{ if("wakeLock" in navigator && !wakeLock){
+    wakeLock=await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release",()=>{ wakeLock=null; });
+  }}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){
+    requestWakeLock();
+    if(NET.role==="guest" && NET.started){
+      sendToHost({v:P2P_PROTOCOL_VERSION,type:"ping",t:Date.now()});
+      if(Date.now()-NET.lastPong>16000 && !NET.reconnecting && NET.code){
+        NET.reconnecting=true; p2pStatus("Back from WhatsApp — reconnecting to your seat…");
+        joinRoom(NET.code,0,9000).then(r=>{
+          NET.reconnecting=false;
+          if(r.ok) toast("Reconnected — seat restored 🎉");
+          else p2pStatus("Could not reconnect. Rejoin with the same code + name to reclaim your seat.");
+        });
+      }
+    }
+    if(NET.role==="host") updateP2PPanel();
+  }
+});
+document.addEventListener("pointerdown",()=>requestWakeLock(),{once:true});
+
+/* ----- One-tap join screen for group invite links ----- */
+let waJoinCode="";
+async function waAttemptJoin(){
+  const name=($("waJoinName").value||"").trim().slice(0,14);
+  if(!name){ $("waJoinStatus").textContent="Enter your name first 🙂"; $("waJoinName").focus(); return; }
+  $("p2pName").value=name; storeSet("kb-p2p-name",name);
+  $("waJoinBtn").disabled=true;
+  $("waJoinStatus").textContent="Connecting directly to the host…";
+  settings.mode="p2p"; renderLobby();
+  const r=await joinRoom(waJoinCode,0,11000);
+  $("waJoinBtn").disabled=false;
+  if(r.ok){
+    $("waJoinOverlay").classList.remove("show");
+    $("lobbyOverlay").classList.add("show");
+    toast("You're in! Waiting for the host to start 🎉",4500);
+    requestWakeLock();
+  } else {
+    $("waJoinStatus").textContent=
+      r.reason==="not-found" ? "Room not found — the host may be offline or the game ended. Ask them to share a fresh invite, or create your own room below."
+      : r.reason==="full" ? "That table is full. Ask the host to start a new room, or create your own below."
+      : "Couldn't connect — check your internet and tap Retry, or create your own room below.";
+  }
+}
+$("waJoinBtn").addEventListener("click",()=>{ ac(); sfx.tap(); waAttemptJoin(); });
+$("waRetryBtn").addEventListener("click",()=>{ ac(); sfx.tap(); waAttemptJoin(); });
+$("waJoinName").addEventListener("keydown",e=>{ if(e.key==="Enter") waAttemptJoin(); });
+$("waCreateOwnBtn").addEventListener("click",()=>{
+  ac(); sfx.tap();
+  const name=($("waJoinName").value||"").trim().slice(0,14);
+  if(name){ $("p2pName").value=name; storeSet("kb-p2p-name",name); }
+  $("waJoinOverlay").classList.remove("show");
+  settings.mode="p2p"; renderLobby(); $("lobbyOverlay").classList.add("show");
+  $("createWaBtn").click();
+});
+(function initP2P(){
+  const saved=storeGet("kb-p2p-name");
+  if(saved){ $("p2pName").value=saved; $("waJoinName").value=saved; }
+  const params=new URLSearchParams(location.search);
+  const room=(params.get("room")||"").replace(/\D/g,"").slice(0,4);
+  if(room.length===4){
+    settings.mode="p2p";
+    $("p2pCode").value=room;
+    waJoinCode=room;
+    $("waJoinCode").textContent=room;
+    NET.status="Invite link detected — join the group game!";
+    setTimeout(()=>{ $("lobbyOverlay").classList.remove("show");
+      $("waJoinOverlay").classList.add("show");
+      if(!$("waJoinName").value) $("waJoinName").focus();
+    },60);
+  }
+})();
+
+
+/* ---------- 3-option home wiring ---------- */
+(function wireSimpleHome(){
+  const nameInput=$("p2pName");
+  function syncName(){
+    const n=(nameInput.value||"").trim().slice(0,14);
+    if(n){ seatConfig[0].name=n; storeSet("kb-p2p-name",n); }
+  }
+  nameInput.addEventListener("input",syncName);
+  $("dealBtn").addEventListener("click",()=>{
+    syncName(); settings.mode="solo"; settings.safeT1=true;
+    seatConfig.forEach((s,i)=>s.type=i===0?"human":"ai");
+  },true);
+  $("homeRulesBtn").addEventListener("click",()=>{ sfx.tap(); $("rulesOverlay").classList.add("show"); });
+  const soundBtn=$("homeSoundBtn");
+  function paintSound(){ soundBtn.textContent=settings.sound?"🔊":"🔇"; }
+  paintSound();
+  soundBtn.addEventListener("click",()=>{ settings.sound=!settings.sound; paintSound(); if(settings.sound)sfx.tap(); render(); });
+  $("backHomeBtn").addEventListener("click",()=>{
+    if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"leave"});
+    cleanupNET(true); NET.status=""; p2pStatus("");
+    $("manualPanel").classList.remove("show");
+    settings.mode="solo"; renderLobby();
+  });
+  const room=(new URLSearchParams(location.search).get("room")||"").replace(/\D/g,"").slice(0,4);
+  if(room.length===4 && !$("waJoinOverlay")){
+    $("p2pCode").value=room;
+    $("homeChoices").hidden=true;
+    $("inviteJoin").hidden=false;
+    settings.mode="solo";
+  }
+})();
+
+/* ---------- Boot: demo table behind lobby ---------- */
+G.hands=dealHands(); G.round=1; G.phase="idle";
+renderLobby(); render();
+$("lobbyOverlay").classList.add("show");
+</script>
+</body>
+</html>
