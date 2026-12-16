@@ -649,6 +649,17 @@
   .homePlay.bots{background:linear-gradient(160deg,#fffaf0,#F7F0E2);color:#14532d}
   .homeIcons{display:flex;justify-content:center;gap:14px;margin-top:12px}
   .homeIcons button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(247,240,226,.35);background:rgba(0,0,0,.28);color:#fff;font-size:21px;cursor:pointer}
+  .joinRow{display:flex;gap:8px;max-width:360px;margin:12px auto 0}
+  .joinRow input{flex:1;min-width:0;min-height:54px;text-align:center;font-family:inherit;
+    font-size:24px;font-weight:900;letter-spacing:8px;color:#2b1c10;background:#fffdf6;
+    border:2px solid rgba(255,214,89,.65);border-radius:14px;padding:8px 4px 8px 12px;outline:none}
+  .joinRow input::placeholder{font-size:15px;letter-spacing:1px;font-weight:700;color:#9a8a70}
+  .joinRow button{min-height:54px;border:none;border-radius:14px;font-family:inherit;font-size:18px;
+    font-weight:900;cursor:pointer;padding:10px 22px;color:#052e16;
+    background:linear-gradient(160deg,#2ee06f,#25D366 55%,#128C4B);
+    box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+  .joinRow button:active{transform:scale(.97)}
+  .joinRow.panel{max-width:420px;margin:0 0 12px}
   .homeNote{min-height:20px;margin-top:8px;font-size:13px;font-weight:700;color:#ffe9a8}
   .lobby-right{padding:0 16px 16px;background:linear-gradient(170deg,#0d3d2c,#062117)}
   .lobby-right>h2,#seatEditors,#toggleBox,.lobby-left .sub,.lobby-left .plaque,.trustnote,.wa-note{display:none!important}
@@ -658,7 +669,7 @@
   #connDiag{color:#ffe9a8}
   .bigcode{color:#FFD659}
   .lobby:not(:has(#p2pPanel.show)) .lobby-right{display:none}
-  .lobby:has(#p2pPanel.show) .homeChoices,.lobby:has(#p2pPanel.show) .homeName,.lobby:has(#p2pPanel.show) .homeIcons,.lobby:has(#p2pPanel.show) #inviteJoin{display:none!important}
+  .lobby:has(#p2pPanel.show) .homeChoices,.lobby:has(#p2pPanel.show) .homeName,.lobby:has(#p2pPanel.show) .homeIcons,.lobby:has(#p2pPanel.show) #inviteJoin,.lobby:has(#p2pPanel.show) #homeJoinRow{display:none!important}
   .lobby:has(#p2pPanel.show) .heroCards{display:none}
   .lobby:has(#p2pPanel.show) .lobby-left{padding-bottom:4px}
   #manualPanel{margin-top:10px}
@@ -717,6 +728,10 @@
           <button class="homePlay quick" id="quickMatchBtn">⚡ Quick Match</button>
           <button class="homePlay bots" id="dealBtn">🤖 Play with Bots</button>
         </div>
+        <div class="joinRow" id="homeJoinRow">
+          <input id="homeCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" enterkeyhint="go" placeholder="Enter code" aria-label="4-digit room code">
+          <button id="homeJoinBtn">Join</button>
+        </div>
         <div id="inviteJoin" hidden>
           <button class="homePlay wa" id="joinRoomBtn">💬 Join Game</button>
         </div>
@@ -730,6 +745,10 @@
         <div class="seats" id="seatEditors"></div>
         <div class="toggles" id="toggleBox"></div>
         <div id="p2pPanel">
+          <div class="joinRow panel" id="panelJoinRow">
+            <input id="panelCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" enterkeyhint="go" placeholder="Enter code" aria-label="4-digit room code">
+            <button id="panelJoinBtn">Join</button>
+          </div>
           <div id="p2pRoomInfo">
             <div class="bigcode" id="p2pBigCode">----</div>
             <div class="p2pbtns">
@@ -808,7 +827,7 @@
     <button class="wabtn alt" id="waRetryBtn">↻ Retry</button>
     <button class="wabtn alt" id="waCreateOwnBtn">➕ Create my own room</button>
   </div>
-  <p style="font-size:12px">Peer-to-peer: your phone connects directly to the host. No install, no account.</p>
+  <p style="font-size:12px">No install, no account — plays right inside WhatsApp.</p>
 </div></div></div>
 
 <div class="overlay" id="shield">
@@ -1172,6 +1191,8 @@ class HostRoom{
       peerId:s.peerId||"",voiceOn:!!s.voiceOn,voiceMuted:!!s.voiceMuted})); }
   setVoice(seat,on,muted){ const s=this.seats[seat]; if(!s) return;
     s.voiceOn=!!on; s.voiceMuted=!!muted; this.emit(); }
+  setPeerId(seat,peerId){ const s=this.seats[seat]; if(!s) return;
+    s.peerId=String(peerId||"").slice(0,80); this.emit(); }
   lobbyState(){ return {v:P2P_PROTOCOL_VERSION,type:"lobby",started:this.started,publicRoom:this.publicRoom,
     safeT1:this.safeT1,seats:this.publicSeats()}; }
   join(name,token,deviceId,peerId){
@@ -2038,11 +2059,12 @@ const NET = {
   token: storeGet("kb-p2p-token") || ("t"+Math.random().toString(36).slice(2)+Date.now().toString(36)),
   joinResolve:null, pingTimer:null, hostCheckTimer:null, countdownTimer:null,
   countdownLeft:0, lastPong:0, reconnecting:false, prevTrickIds:"", status:"",
-  manualPcs:[], manualPendingPc:null, brokerTimer:null, joinStatusCb:null, fairSeed:"", fairRound:-1, fairStage:"", diag:""
+  manualPcs:[], manualPendingPc:null, brokerTimer:null, joinStatusCb:null, fairSeed:"", fairRound:-1, fairStage:"", diag:"",
+  transport:"p2p", hostSeat:0, tryRoom:null, trySend:null, tryHostPeer:"", tryConns:new Map(), viaFallback:false
 };
 storeSet("kb-p2p-token", NET.token);
 NET.deviceId=KB_DEVICE_ID;
-window.__kbTabActiveCheck=()=>!!(NET.role||NET.peer||NET.hostConn);
+window.__kbTabActiveCheck=()=>!!(NET.role||NET.peer||NET.hostConn||NET.tryRoom);
 
 let toastTimer=null;
 function toast(msg,ms){
@@ -2091,6 +2113,7 @@ function p2pName(){
 }
 function updateP2PPanel(lobby){
   const inRoom=!!NET.role;
+  const pj=$("panelJoinRow"); if(pj) pj.style.display=inRoom?"none":"flex";
   $("p2pRoomInfo").classList.toggle("show",inRoom);
   $("createRoomBtn").disabled=inRoom; $("joinRoomBtn").disabled=inRoom; $("quickMatchBtn").disabled=inRoom;
   if(inRoom){
@@ -2104,7 +2127,7 @@ function updateP2PPanel(lobby){
   if(seats){
     $("p2pPlayers").innerHTML=seats.map((s,i)=>{
       const label=s.type==="open"?"Waiting for player…":escapeHTML(s.name)+(s.type==="ai"?" 🤖":"");
-      const sub=i===0?"Host":s.type==="open"?"Open seat":s.type==="ai"?(NET.started?"AI bot":"AI fills at start"):
+      const sub=i===(NET.hostSeat||0)?"Host":s.type==="open"?"Open seat":s.type==="ai"?(NET.started?"AI bot":"AI fills at start"):
         (s.connected?"Connected":"Disconnected — AI covering");
       return `<div class="p2pseat">${label}<small>${sub}${i===NET.mySeat?" · You":""}</small></div>`;
     }).join("");
@@ -2147,6 +2170,9 @@ function peerUnavailable(){
 }
 function cleanupNET(keepStatus){
   if(typeof voiceCleanupCalls==="function") voiceCleanupCalls();
+  NET.transport="p2p"; NET.hostSeat=0; NET.viaFallback=false;
+  try{ if(NET.tryRoom) NET.tryRoom.leave(); }catch(e){}
+  NET.tryRoom=null; NET.trySend=null; NET.tryHostPeer=""; NET.tryConns=new Map();
   clearInterval(NET.pingTimer); clearInterval(NET.hostCheckTimer); clearInterval(NET.countdownTimer); clearInterval(NET.brokerTimer);
   NET.pingTimer=NET.hostCheckTimer=NET.countdownTimer=null;
   try{ NET.conns.forEach(c=>c.close()); }catch(e){}
@@ -2176,6 +2202,7 @@ function applySnapshot(snap){
      roundTaken:st.roundTaken,queenPlayed:st.queenPlayed,phase:st.phase,
      lastWinner:st.lastWinner};
   NET.started=snap.started; NET.mySeat=snap.yourSeat;
+  if(typeof snap.hostSeat==="number") NET.hostSeat=snap.hostSeat;
   if(snap.started) p2pStatus(""); // clear any lobby banner at game start
   dealing=!!st.dealing; shieldFor=-1;
   bonusSeats=new Set(st.lastResults?st.lastResults.map((r,i)=>r.zeroBonus<0?i:-1).filter(i=>i>=0):[]);
@@ -2257,7 +2284,6 @@ function playOnline(card){
 function sendToHost(msg){
   if(NET.hostConn && NET.hostConn.open) NET.hostConn.send(msg);
 }
-
 
 /* ---------- Join reliability: retry, broker keepalive, short errors ---------- */
 function kbSleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
@@ -2344,6 +2370,8 @@ function setupGuestConn(conn){
       if(!r.ok) conn.send({v:P2P_PROTOCOL_VERSION,type:"rejected",error:r.error,message:r.message});
     } else if(msg.type==="voice"){
       NET.room.setVoice(conn._seat,msg.on,msg.muted); hostChanged(NET.room);
+    } else if(msg.type==="voicePeer"){
+      NET.room.setPeerId(conn._seat,msg.peerId); hostChanged(NET.room);
     } else if(msg.type==="ping"){
       conn.send({v:P2P_PROTOCOL_VERSION,type:"pong",t:msg.t});
     } else if(msg.type==="rematch"){
@@ -2383,6 +2411,7 @@ function createHostRoom(code,publicSlot,attempt){
       peer.on("connection",setupGuestConn);
       peer.on("call",call=>{ if(typeof voiceAnswer==="function") voiceAnswer(call); });
       startHostBrokerWatch(peer);
+      startTrysteroHost(code,publicSlot); // second door into the same room
       // Heartbeat watch: silent guests become AI-covered seats.
       NET.hostCheckTimer=setInterval(()=>{
         const now=Date.now();
@@ -2406,17 +2435,18 @@ function createHostRoom(code,publicSlot,attempt){
           createHostRoom(next,0,(attempt||0)+1).then(done);
         } else { p2pStatus("Could not get a room code — try again."); done({ok:false,reason:"code"}); }
       } else if(!settled&&(err.type==="network"||err.type==="server-error"||err.type==="socket-error")){
-        const reason=/429|rate/i.test(String(err.message||err))?"rate-limited":"network";
-        showManualPanel(joinErrorText(reason));
         try{peer.destroy();}catch(e){}
-        done({ok:false,reason});
+        if(!publicSlot&&code){ startFallbackHost(code).then(done); }
+        else { showManualPanel(joinErrorText("network")); done({ok:false,reason:"network"}); }
       }
     });
     peer.on("disconnected",()=>{ if(!NET.started) p2pStatus("Room offline — reconnecting…");
       ensureBroker(peer); });
-    setTimeout(()=>{ if(!settled){ showManualPanel(joinErrorText("timeout"));
-      try{peer.destroy();}catch(e){} }
-      done({ok:false,reason:"timeout"}); },IS_IOS?22000:15000);
+    setTimeout(()=>{ if(settled) return;
+      try{peer.destroy();}catch(e){}
+      if(!publicSlot&&code) startFallbackHost(code).then(done);
+      else { showManualPanel(joinErrorText("timeout")); done({ok:false,reason:"timeout"}); }
+    },IS_IOS?22000:15000);
   });
 }
 function startPublicCountdown(){
@@ -2493,27 +2523,41 @@ function joinRoomOnce(code,publicSlot,timeoutMs){
 }
 
 
+/* Transport plan (pure, unit-tested): PeerJS first; on failure the
+   independent Trystero/Nostr fallback; then more PeerJS retries. */
+function joinSequencePlan(publicSlot){
+  return publicSlot ? ["peerjs","trystero"]
+                    : ["peerjs","trystero","peerjs","peerjs"];
+}
 async function joinRoom(code,publicSlot,timeoutMs,opts){
   opts=opts||{};
   if(webrtcUnavailable()){ showManualPanel(joinErrorText("no-webrtc")); return {ok:false,reason:"no-webrtc"}; }
   if(typeof Peer==="undefined") await loadPeerJsFallback();
-  const attempts=opts.attempts||(publicSlot?1:5);
-  let last={ok:false,reason:"timeout"};
-  for(let n=1;n<=attempts;n++){
-    if(attempts>1) setJoinStatus("Connecting… attempt "+n+"/"+attempts);
-    // Fresh Peer per attempt (joinRoomOnce cleans up + destroys the old one).
-    // Per-attempt ICE budget: mobile CGNAT is slow, but 5 tries must fit ~30s.
-    const perAttempt=publicSlot?(timeoutMs||4200):(IS_IOS?14000:Math.min(timeoutMs||9000,9000)); // iOS ICE is slow
+  const plan=opts.plan||joinSequencePlan(publicSlot);
+  let last={ok:false,reason:"timeout"}, peerTries=0;
+  for(let i=0;i<plan.length;i++){
+    const step=plan[i];
+    if(step==="trystero"){
+      if(last.reason==="other-tab"||last.reason==="same-browser"||
+         last.reason==="full"||last.reason==="started") break;
+      setJoinStatus("Connecting… trying another way");
+      last=await trysteroJoin(code,publicSlot,IS_IOS?16000:13000);
+      if(last.ok) return last;
+      if(last.reason==="full"||last.reason==="started"||
+         last.reason==="same-browser"||last.reason==="other-tab") break;
+      continue;
+    }
+    peerTries++;
+    setJoinStatus("Connecting… attempt "+peerTries);
+    const perAttempt=publicSlot?(timeoutMs||4200):(IS_IOS?10000:Math.min(timeoutMs||9000,9000));
     last=await joinRoomOnce(code,publicSlot,perAttempt);
     if(last.ok) return last;
-    if(last.reason==="other-tab"&&n===1){
-      // Stale lock from a crashed/backgrounded previous session: wait it out.
-      if(await kbAcquireTabLockWait(4500)) continue;
+    if(last.reason==="other-tab"&&peerTries===1){
+      if(await kbAcquireTabLockWait(4500)){ i--; peerTries--; continue; }
       return last;
     }
-    if(!isRetryableJoin(last.reason)||n===attempts) break;
-    setJoinStatus("Connecting… attempt "+(n+1)+"/"+attempts);
-    await kbSleep(joinRetryDelay(n,last.reason));
+    if(!isRetryableJoin(last.reason)) break;
+    if(i<plan.length-1) await kbSleep(joinRetryDelay(peerTries,last.reason));
   }
   if(!publicSlot&&isRetryableJoin(last.reason)) showManualPanel(joinErrorText(last.reason));
   else if(!publicSlot) p2pStatus(joinErrorText(last.reason));
@@ -2594,6 +2638,153 @@ async function quickMatch(){
   p2pStatus("All public tables are busy right now — try again in a moment, or create a friends room.");
 }
 
+
+/* ===== Second transport: Trystero over public Nostr relays =====
+   Independent of the PeerJS broker: if that path is blocked (iPhone /
+   carrier), host and guests still find each other via public relays and
+   connect directly over WebRTC (same TURN list). Host listens on BOTH
+   transports; guest tries PeerJS, then this, then PeerJS again. */
+const KB_TRYSTERO_APP="kali-begam-static-v1";
+let _trysteroLoad=null;
+function trysteroRoomId(code,publicSlot){
+  return publicSlot ? "pub-"+publicSlot : "room-"+code;
+}
+function loadTrystero(){
+  if(_trysteroLoad) return _trysteroLoad;
+  _trysteroLoad=(async()=>{
+    const urls=["https://esm.sh/trystero@0.25.4?bundle",
+                "https://cdn.jsdelivr.net/npm/trystero@0.25.4/+esm"];
+    for(const url of urls){
+      try{
+        const mod=await Promise.race([
+          import(/* @vite-ignore */url),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),9000))]);
+        if(mod&&typeof mod.joinRoom==="function") return mod;
+      }catch(e){ /* try next mirror */ }
+    }
+    return null;
+  })();
+  return _trysteroLoad;
+}
+/* Adapt both Trystero action APIs (0.21 tuple / newer object) to one shape. */
+function trysteroAction(room,name){
+  const a=room.makeAction(name);
+  if(Array.isArray(a)){
+    const send=a[0],get=a[1];
+    return {send:(data,target)=>send(data,target),
+            onMessage:fn=>get((data,peerId)=>fn(data,peerId))};
+  }
+  return {send:(data,target)=>a.send(data,target?{target}:undefined),
+          onMessage:fn=>{ a.onMessage=(data,ctx)=>fn(data,(ctx&&(ctx.peerId||ctx.userId))||""); }};
+}
+function trysteroOnPeer(room,ev,fn){
+  const prop=ev==="join"?"onPeerJoin":"onPeerLeave";
+  const handler=peerId=>fn(typeof peerId==="string"?peerId:(peerId&&(peerId.peerId||peerId.userId))||"");
+  try{ room[prop]=handler; }catch(e){}
+  // Older tuple-era builds register by calling instead of assigning.
+  try{ if(room[prop]!==handler&&typeof room[prop]==="function") room[prop](handler); }catch(e){}
+}
+async function openTrysteroRoom(code,publicSlot){
+  const mod=await loadTrystero();
+  if(!mod) return null;
+  try{
+    const room=mod.joinRoom({appId:KB_TRYSTERO_APP,rtcConfig:rtcConfig()},
+      trysteroRoomId(code,publicSlot));
+    const act=trysteroAction(room,"kb");
+    return {room,send:act.send,onMessage:act.onMessage,
+      onPeerJoin:fn=>trysteroOnPeer(room,"join",fn),
+      onPeerLeave:fn=>trysteroOnPeer(room,"leave",fn),
+      leave:()=>{ try{room.leave();}catch(e){} }};
+  }catch(e){ return null; }
+}
+/* Host side: every fallback peer becomes a normal guest connection. */
+async function startTrysteroHost(code,publicSlot){
+  if(NET.tryRoom||NET.role!=="host") return;
+  const t=await openTrysteroRoom(code,publicSlot);
+  if(!t||NET.role!=="host"){ if(t) t.leave(); return; }
+  NET.tryRoom=t; NET.trySend=t.send;
+  t.onMessage((msg,peerId)=>{
+    if(!msg||msg.v!==P2P_PROTOCOL_VERSION) return;
+    let conn=NET.tryConns.get(peerId);
+    if(!conn){
+      const handlers={};
+      conn={open:true,peerConnection:null,_handlers:handlers,
+        send:obj=>{ try{t.send(obj,peerId);}catch(e){} },
+        close:()=>{ conn.open=false; if(handlers.close) handlers.close(); },
+        on:(ev,fn)=>{ handlers[ev]=fn; }};
+      NET.tryConns.set(peerId,conn);
+      setupGuestConn(conn);
+    }
+    conn._lastSeen=Date.now();
+    if(conn._handlers.data) conn._handlers.data(msg);
+  });
+  t.onPeerLeave(peerId=>{
+    const conn=NET.tryConns.get(peerId);
+    if(conn){ NET.tryConns.delete(peerId); conn.open=false;
+      if(conn._handlers.close) conn._handlers.close(); }
+  });
+}
+/* Host when PeerJS itself is unreachable: room lives on fallback only. */
+async function startFallbackHost(code){
+  cleanupNET(true);
+  const name=p2pName();
+  NET.role="host"; NET.mySeat=0; NET.code=code; NET.publicSlot=0;
+  NET.room=new HostRoom({hostName:name,hostDeviceId:KB_DEVICE_ID,hostPeerId:"",
+    safeT1:settings.safeT1,publicRoom:false,onChange:hostChanged});
+  NET.hostCheckTimer=setInterval(()=>{
+    const now=Date.now();
+    NET.conns.forEach(conn=>{ if(conn._lastSeen&&now-conn._lastSeen>22000){ try{conn.close();}catch(e){} } });
+  },6000);
+  await startTrysteroHost(code,0);
+  if(!NET.tryRoom){ cleanupNET(true); showManualPanel(joinErrorText("network"));
+    return {ok:false,reason:"network"}; }
+  p2pStatus("Room "+code+" open — share the code!");
+  updateP2PPanel(NET.room.lobbyState());
+  applySnapshot(NET.room.snapshotFor(0));
+  return {ok:true,via:"trystero"};
+}
+/* Guest side: hello to every peer; only the host's welcome counts. */
+function trysteroJoin(code,publicSlot,timeoutMs){
+  if(!kbAcquireTabLock()) return Promise.resolve({ok:false,reason:"other-tab"});
+  return new Promise(async resolve=>{
+    cleanupNET(true);
+    const name=p2pName();
+    const t=await openTrysteroRoom(code,publicSlot);
+    if(!t){ resolve({ok:false,reason:"network"}); return; }
+    NET.tryRoom=t; NET.trySend=t.send;
+    let settled=false,welcomed=false,hostPeer="";
+    const done=r=>{ if(!settled){ settled=true; resolve(r); } };
+    const failTimer=setTimeout(()=>{ if(!welcomed){ cleanupNET(true); done({ok:false,reason:"timeout"}); } },
+      timeoutMs||13000);
+    const helloTo=peerId=>{ try{t.send({v:P2P_PROTOCOL_VERSION,type:"hello",name,
+      token:NET.token,deviceId:KB_DEVICE_ID,
+      peerId:(NET.peer&&NET.peer.id)||""},peerId);}catch(e){} };
+    const helloTimer=setInterval(()=>{ if(!welcomed&&hostPeer) helloTo(hostPeer); },2500);
+    t.onPeerJoin(peerId=>{ if(!welcomed) helloTo(peerId); });
+    t.onPeerLeave(peerId=>{
+      if(welcomed&&peerId===hostPeer&&NET.role==="guest"){
+        clearInterval(NET.pingTimer); cleanupNET(true);
+        p2pStatus("Host left — the room has ended. Create or join another room.");
+        toast("Host left — room ended.",4500);
+        renderLobby(); $("lobbyOverlay").classList.add("show");
+      }
+    });
+    t.onMessage((msg,peerId)=>{
+      if(!msg||msg.v!==P2P_PROTOCOL_VERSION) return;
+      if(!welcomed&&msg.type!=="welcome"&&msg.type!=="rejected") return; // wait for host
+      if(msg.type==="welcome"){ hostPeer=peerId; NET.tryHostPeer=peerId; NET.viaFallback=true;
+        NET.hostConn={open:true,peerConnection:null,
+          send:obj=>{ try{t.send(obj,peerId);}catch(e){} },
+          close:()=>{ try{t.leave();}catch(e){} }};
+      }
+      handleGuestMessage(msg,{code,publicSlot,
+        isWelcomed:()=>welcomed,setWelcomed:()=>{welcomed=true;},
+        done,clearFail:()=>{clearTimeout(failTimer);clearInterval(helloTimer);},
+        conn:NET.hostConn});
+      if(msg.type==="rejected"&&!welcomed){ clearTimeout(failTimer); clearInterval(helloTimer); }
+    });
+  });
+}
 
 /* ---------- Manual signaling (ZERO services): copy-paste SDP codes ----------
    Host generates invite link text (SDP offer + ICE candidates, gzip/base64url),
@@ -2708,20 +2899,29 @@ async function manualAcceptAnswer(){
 }
 
 /* ---------- Panel wiring ---------- */
-$("createRoomBtn").addEventListener("click",()=>{
+$("createRoomBtn").addEventListener("click",async()=>{
   ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
   const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
   createHostRoom(code,0,0);
 });
-$("joinRoomBtn").addEventListener("click",()=>{
+async function joinByCode(rawCode){
   ac(); sfx.tap();
-  const code=($("p2pCode").value||"").replace(/\D/g,"").slice(0,4);
-  if(code.length!==4){ p2pStatus("Enter the 4-digit room code first."); $("p2pCode").focus(); return; }
-  settings.mode="p2p"; renderLobby();
-  joinRoom(code,0,11000);
+  const code=String(rawCode||"").replace(/\D/g,"").slice(0,4);
+  if(code.length!==4){ toast("Enter the 4-digit code 🔑"); p2pStatus("Enter the 4-digit room code first."); return {ok:false,reason:"code"}; }
+  ["homeCode","panelCode","p2pCode"].forEach(id=>{ const el=$(id); if(el) el.value=code; });
+  settings.mode="p2p"; renderLobby(); $("lobbyOverlay").classList.add("show");
+  const r=await joinRoom(code,0,11000);
+  if(r.ok) toast("You're in! 🎉",3500);
+  return r;
+}
+$("joinRoomBtn").addEventListener("click",()=>joinByCode($("p2pCode").value));
+$("homeJoinBtn").addEventListener("click",()=>joinByCode($("homeCode").value));
+$("panelJoinBtn").addEventListener("click",()=>joinByCode($("panelCode").value));
+["homeCode","panelCode","p2pCode"].forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter") joinByCode(el.value); });
 });
-$("p2pCode").addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
-$("p2pCode").addEventListener("keydown",e=>{ if(e.key==="Enter") $("joinRoomBtn").click(); });
 $("quickMatchBtn").addEventListener("click",()=>{ ac(); sfx.tap(); quickMatch(); });
 $("startOnlineBtn").addEventListener("click",()=>{
   if(NET.role==="host" && NET.room && !NET.room.started){
@@ -2780,7 +2980,7 @@ function voiceCallDecision(mySeat,seat,otherVoiceOn,hasCall){
 }
 function voiceUiSync(){
   const b=$("micBtn"); if(!b) return;
-  const avail=!!(NET.role&&NET.peer&&!NET.peer.destroyed);
+  const avail=!!NET.role;
   b.classList.toggle("show",avail);
   b.classList.toggle("on",VOICE.on&&!VOICE.muted);
   b.classList.toggle("muted",VOICE.on&&VOICE.muted);
@@ -2823,7 +3023,7 @@ function voiceWireCall(seat,call){
 function voiceSync(roster){
   if(Array.isArray(roster)) VOICE.roster=roster;
   voiceUiSync();
-  if(!VOICE.on||!NET.peer||NET.peer.destroyed) return;
+  if(!VOICE.on||!NET.peer||NET.peer.destroyed||NET.peer.open===false) return;
   VOICE.roster.forEach((s,seat)=>{
     if(!s||seat===NET.mySeat) return;
     const decision=voiceCallDecision(NET.mySeat,seat,
@@ -2860,8 +3060,28 @@ function voiceSpeakingLoop(){
   };
   VOICE.raf=requestAnimationFrame(tick);
 }
+async function ensureVoicePeer(){
+  // Voice media rides PeerJS even when game data came via the fallback:
+  // create a media-only peer and publish its ID through the game channel.
+  if(NET.peer&&!NET.peer.destroyed) return true;
+  if(!(await loadPeerJsFallback())||typeof Peer==="undefined") return false;
+  return new Promise(resolve=>{
+    try{
+      const peer=new Peer(peerOptions()); NET.peer=peer;
+      const t=setTimeout(()=>resolve(!!(peer&&peer.id)),8000);
+      peer.on("open",id=>{ clearTimeout(t);
+        if(NET.role==="host"&&NET.room){ NET.room.setPeerId(0,id); hostChanged(NET.room); }
+        else if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"voicePeer",peerId:id});
+        voiceUiSync(); resolve(true); });
+      peer.on("call",call=>{ if(typeof voiceAnswer==="function") voiceAnswer(call); });
+      peer.on("error",()=>{ clearTimeout(t); resolve(false); });
+      peer.on("disconnected",()=>ensureBroker(peer));
+    }catch(e){ resolve(false); }
+  });
+}
 async function voiceJoin(){
-  if(!NET.role||!NET.peer){ toast("Voice works in WhatsApp Group / Quick Match rooms 🎤"); return; }
+  if(!NET.role){ toast("Voice works in WhatsApp Group / Quick Match rooms 🎤"); return; }
+  if(!(await ensureVoicePeer())){ toast("Voice unavailable on this network 🎤",4500); return; }
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     toast(IS_IOS?"Mic blocked here — open this link in Safari 🎤":"Mic not available in this browser 🎤",5000); return;
   }
