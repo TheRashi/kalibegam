@@ -753,6 +753,255 @@
     #chatBtn{right:calc(8px + env(safe-area-inset-right))}
     #emoteBtn{right:calc(58px + env(safe-area-inset-right))}
   }
+
+  /* ===== Mobile audit pass: 320/360/390/430 portrait + short landscape ===== */
+  #rejoinBtn{display:block;width:100%}
+  #rejoinBtn[hidden]{display:none!important}
+  .sheet .close{width:44px;height:44px}
+  @media (max-width:700px){
+    .hud{gap:5px}
+    .hud.left{left:calc(6px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));flex-direction:column;align-items:flex-start;gap:5px}
+    .hud.right{right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top))}
+    .pill{min-height:44px;padding:6px 10px;font-size:13px}
+    #timerPill{min-width:78px}
+    .woodbtn{width:44px;height:44px;font-size:18px;border-radius:11px}
+    #emoteBtn,#chatBtn{top:calc(56px + env(safe-area-inset-top))}
+    #chatBtn{right:calc(6px + env(safe-area-inset-right))}
+    #emoteBtn{right:calc(56px + env(safe-area-inset-right))}
+    .seat.north{top:calc(104px + env(safe-area-inset-top));max-width:46vw}
+    .seat.west{left:calc(2px + env(safe-area-inset-left));top:42%}
+    .seat.east{right:calc(2px + env(safe-area-inset-right));top:42%}
+    .avatar{width:44px;height:44px;font-size:18px}
+    .namepill{max-width:84px;padding:3px 7px;font-size:12px}
+    .scorepill{padding:3px 7px;font-size:12px}
+    .seat.west .fan{left:34px}.seat.east .fan{right:34px}
+    .seat.west .fan,.seat.east .fan{width:52px;height:42px}
+    #trick{top:47%}
+    #hand{min-height:100px;padding:0 2px}
+    #southpill{max-width:94vw;font-size:13px;padding:3px 10px 3px 7px}
+    #confirm{bottom:calc(138px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}
+    .overlay{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+    .sheet{max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch}
+    button{min-height:44px}
+    .homePlay{min-height:56px}
+    /* social sheet */
+    #socialPanel{left:0;right:0;width:100%;max-height:72dvh;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      border-radius:20px 20px 0 0}
+    .socialHead button{min-height:48px;padding:10px 18px;font-size:16px}
+    #socialClose{width:48px;min-height:48px}
+    #emoteGrid{gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+    #emoteGrid button{min-height:60px;font-size:34px;border-radius:15px}
+    #chatPane{min-height:0;flex:1}
+    #chatHistory{flex:1;min-height:70px;max-height:none}
+    #chatHistory .msg{font-size:15px;padding:8px 11px;max-width:92%}
+    #quickChats{max-height:26dvh;gap:7px;padding:8px 0}
+    #quickChats button{min-height:44px;padding:10px 13px;font-size:14px;border-radius:999px}
+    .chatInputRow{position:sticky;bottom:0;background:inherit;padding-top:4px}
+    #chatInput{min-height:52px;font-size:16px;min-width:0}
+    #chatSend{min-height:52px;padding:0 18px;flex:none}
+    .chatBubble{max-width:min(62vw,220px);font-size:14px}
+    .emoteFloat .em{font-size:56px}
+  }
+  @media (max-width:360px){
+    .namepill{max-width:68px}
+    .seat.west .fan,.seat.east .fan{width:44px}
+    #trick{width:min(58vw,210px)}
+    .lobby-left h1,.homepad h1{font-size:29px}
+    .joinRow button{padding:10px 14px}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    .hud.left{flex-direction:row;top:calc(4px + env(safe-area-inset-top))}
+    .hud.right{top:calc(4px + env(safe-area-inset-top))}
+    #emoteBtn,#chatBtn{top:calc(52px + env(safe-area-inset-top))}
+    .seat.north{top:calc(50px + env(safe-area-inset-top))}
+    .seat.west,.seat.east{top:44%}
+    .avatar{width:40px;height:40px}
+    #trick{top:46%;height:min(52vh,190px)}
+    #hand{min-height:88px}
+    #socialPanel{max-height:88dvh}
+    #chatHistory{min-height:40px}
+    #quickChats{max-height:22dvh}
+    #emoteGrid button{min-height:52px;font-size:30px}
+    .sheet{max-height:calc(100dvh - 12px)}
+  }
+
+  /* ===== MOBILE-FIRST REDESIGN (2026-12-17) =====
+     Phone portrait: slim HUD / facing seats (N opposite, W+E sides) / big trick / one-row hand.
+     Desktop layout above is untouched. */
+  *{-webkit-touch-callout:none}
+  #menuBtn{display:none}
+  #menuSheet{position:fixed;inset:0;z-index:85;display:none;background:rgba(3,14,9,.6)}
+  #menuSheet.show{display:block}
+  .menuCard{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#14532d,#0b3520);border-radius:20px;padding:14px;
+    box-shadow:0 -8px 30px rgba(0,0,0,.55);animation:sheetin .3s cubic-bezier(.2,1.35,.35,1)}
+  .menuCard button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:6px 0;
+    border:0;border-radius:14px;background:rgba(255,255,255,.13);color:#fff;font-family:inherit;
+    font-size:17px;font-weight:800;padding:12px 16px;cursor:pointer;text-align:left}
+  .menuCard button:active{background:#FFD659;color:#17301f}
+  .menuCard button.danger{background:rgba(204,28,40,.85)}
+  @media (max-width:700px) and (orientation:portrait){
+    /* --- slim HUD: one row, no crowding --- */
+    .hud{top:calc(6px + env(safe-area-inset-top));gap:5px;z-index:35}
+    .hud.left{left:calc(6px + env(safe-area-inset-left));flex-direction:row;align-items:center}
+    .hud.right{right:calc(6px + env(safe-area-inset-right))}
+    .pill{min-height:44px;padding:6px 9px;font-size:13px;gap:4px}
+    #timerPill{min-width:72px}
+    .woodbtn{width:44px;height:44px;font-size:19px;border-radius:12px}
+    #rulesBtn,#soundBtn,#settingsBtn{display:none!important}
+    #menuBtn{display:flex}
+    #emoteBtn,#chatBtn{position:static;top:auto;right:auto}
+    #connPill{top:calc(56px + env(safe-area-inset-top));font-size:12.5px;max-width:96vw}
+    /* --- facing seats: north opposite you, west/east facing each other --- */
+    .seat{z-index:12;gap:2px}
+    .seat.north{top:calc(54px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);max-width:56vw}
+    .seat.west{left:calc(3px + env(safe-area-inset-left));right:auto;top:39%;transform:translateY(-50%);max-width:24vw}
+    .seat.east{right:calc(3px + env(safe-area-inset-right));left:auto;top:39%;transform:translateY(-50%);max-width:24vw}
+    .seat .avatar{width:42px;height:42px;font-size:18px;border-width:2.5px}
+    .seatrow{gap:4px;flex-wrap:nowrap;justify-content:center}
+    .namepill{font-size:12.5px;max-width:72px;padding:3px 8px}
+    .scorepill{font-size:12.5px;padding:3px 8px}
+    .fan{height:30px;margin-top:-9px}
+    .fan .back{width:21px;height:29px;margin-left:-15.5px}
+    /* side fans: small deck under the avatar, tucked toward the table centre */
+    .seat.west .fan,.seat.east .fan{position:relative;left:auto;right:auto;top:auto;transform:none;
+      width:auto;height:28px;flex-direction:row;margin-top:-7px}
+    .seat.west .fan .back,.seat.east .fan .back{width:20px;height:28px;margin-top:0;margin-left:-16px}
+    .seat.west .fan .back:first-child,.seat.east .fan .back:first-child{margin-left:0}
+    .seat.west .deckcount{left:auto;right:-17px;bottom:-5px}
+    .seat.east .deckcount{right:auto;left:-17px;bottom:-5px}
+    .deckcount{font-size:11.5px;padding:1px 7px}
+    /* --- trick: large, centred between opponents and hand --- */
+    #trick{top:45%;width:min(58vw,240px);height:min(54vw,216px);z-index:16}
+    .trickcard{width:clamp(58px,17.5vw,74px)}
+    .trickcard.pos-north,.trickcard.pos-south{margin-left:0;transform:translateX(-50%)}
+    .trickcard.pos-west,.trickcard.pos-east{margin-top:0;transform:translateY(-50%)}
+    .trickname{font-size:12px;padding:2px 9px;bottom:-22px;max-width:104px}
+    .trickcard.pos-north .trickname{top:-22px}
+    /* --- hand: ONE row fan anchored to thumb zone, as large as fits --- */
+    #handwrap{padding-bottom:calc(4px + env(safe-area-inset-bottom));z-index:22}
+    #yourturn{font-size:13.5px;padding:5px 16px;margin-bottom:0;min-height:28px}
+    #hand{flex-direction:row;align-items:flex-end;justify-content:center;
+      min-height:0;width:100%;max-width:100vw;padding:0 4px;overflow:visible}
+    #hand .card{width:var(--cardw,84px);margin-left:var(--overlap,-58px)}
+    #hand .card:first-child{margin-left:0}
+    #hand .card .idx{left:4px;top:3px;font-size:22px!important}
+    #hand .card .idx .s{font-size:17px!important}
+    #hand .card.legal{--lift:-15px}
+    #hand .card.selected{--lift:-32px}
+    #southpill{margin-top:5px;font-size:14px;min-height:38px;padding:3px 14px 3px 9px;max-width:96vw}
+    #southpill .avatar{width:30px;height:30px;font-size:14px}
+    #confirm{width:64px;height:64px;font-size:30px;right:calc(12px + env(safe-area-inset-right));
+      bottom:calc(212px + env(safe-area-inset-bottom));z-index:30}
+    #toast{bottom:calc(222px + env(safe-area-inset-bottom));font-size:15px;max-width:94vw}
+    /* --- home / lobby / join: thumb-zone, no clipping --- */
+    #lobbyOverlay .sheet,#homeOverlay .sheet{max-width:480px}
+    .lobby-left,.homepad{padding:16px 16px 14px}
+    .homeName{min-height:54px;font-size:17px;margin-bottom:12px}
+    .homeChoices{gap:10px}
+    .homePlay{min-height:60px;font-size:20px;border-radius:17px}
+    .joinRow{margin-top:12px}
+    .joinRow input{min-height:58px;font-size:26px}
+    .joinRow button{min-height:58px;font-size:19px;padding:10px 24px}
+    .homeIcons button{width:50px;height:50px;font-size:22px}
+    .bigcode{font-size:clamp(44px,14vw,60px)}
+    .wabtn,.p2pbtn,.dealbtn,.roomBack{min-height:56px;font-size:17px}
+    .p2pseat{font-size:15px;padding:11px 12px}
+    #p2pStatus{font-size:15px;line-height:1.4}
+    .wa-join{padding:22px 18px}
+    .wa-join input{min-height:56px;font-size:18px}
+    .wa-join .roomcode{font-size:40px}
+    /* --- scorecard / rules / ledger --- */
+    .overlay{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+    .sheet{max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+    .sheetpad{padding:18px 14px calc(16px + env(safe-area-inset-bottom))}
+    .sheetpad h2{font-size:22px}
+    .scorecard .nm{font-size:16px}
+    .scorecard .delta{font-size:28px}
+    .badge{font-size:12px;padding:3px 9px}
+    .bartxt{font-size:12.5px}
+    table{font-size:14px}
+    th,td{padding:8px 4px}
+    .rules3 p{font-size:15px;line-height:1.6}
+    /* --- chat / emotes sheet --- */
+    #socialPanel{max-height:76dvh;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+    .socialHead button{min-height:50px;font-size:16px;padding:10px 20px}
+    #socialClose{width:50px;min-height:50px}
+    #emoteGrid{grid-template-columns:repeat(5,1fr);gap:8px}
+    #emoteGrid button{min-height:62px;font-size:35px}
+    #quickChats button{min-height:46px;font-size:14.5px;padding:10px 14px}
+    #chatInput{min-height:54px;font-size:16px}
+    #chatSend{min-height:54px;font-size:17px}
+    .chatBubble{max-width:min(66vw,230px);font-size:14.5px}
+    input,textarea{font-size:16px}
+  }
+  @media (max-width:360px) and (orientation:portrait){
+    .pill{padding:6px 7px;font-size:12.5px}
+    #timerPill{min-width:66px}
+    .woodbtn{width:42px;height:42px}
+    .namepill{max-width:64px;font-size:12px}
+    .seat .avatar{width:38px;height:38px}
+    .lobby-left h1,.homepad h1{font-size:29px}
+    .homePlay{font-size:18.5px}
+  }
+  @media (max-height:700px) and (orientation:portrait){
+    .seat.north{top:calc(50px + env(safe-area-inset-top))}
+    .seat.west,.seat.east{top:37%}
+    .fan{height:26px}.fan .back{height:26px;width:19px}
+    #trick{top:43.5%}
+    #confirm{bottom:calc(188px + env(safe-area-inset-bottom))}
+    #toast{bottom:calc(198px + env(safe-area-inset-bottom))}
+  }
+  /* --- landscape phones: compact everything, hand single row --- */
+  @media (orientation:landscape) and (max-height:500px){
+    .hud{top:calc(4px + env(safe-area-inset-top));gap:5px}
+    .hud.left{flex-direction:row;left:calc(6px + env(safe-area-inset-left))}
+    .hud.right{right:calc(6px + env(safe-area-inset-right))}
+    .pill{min-height:40px;padding:5px 9px;font-size:13px}
+    #timerPill{min-width:70px}
+    .woodbtn{width:42px;height:42px;font-size:18px}
+    #rulesBtn,#soundBtn,#settingsBtn{display:none!important}
+    #menuBtn{display:flex}
+    #emoteBtn,#chatBtn{position:static;top:auto;right:auto}
+    .seat.north{top:calc(2px + env(safe-area-inset-top))}
+    .seat.west{left:calc(6px + env(safe-area-inset-left));top:40%}
+    .seat.east{right:calc(6px + env(safe-area-inset-right));top:40%}
+    .seat .avatar{width:38px;height:38px;font-size:16px}
+    .namepill{font-size:12px;max-width:80px}
+    .scorepill{font-size:12px}
+    .fan{height:28px;margin-top:-8px}
+    .fan .back{width:20px;height:28px;margin-left:-14px}
+    #trick{top:44%;width:220px;height:196px}
+    .trickcard{width:60px}
+    .trickcard.pos-north,.trickcard.pos-south{margin-left:0;transform:translateX(-50%)}
+    .trickcard.pos-west,.trickcard.pos-east{margin-top:0;transform:translateY(-50%)}
+    #hand{flex-direction:row;min-height:86px;padding:0 6px}
+    #hand .card{width:var(--cardw,58px);margin-left:var(--overlap,-26px)}
+    #hand .card:first-child{margin-left:0}
+    #hand .card .idx{font-size:19px!important}
+    #hand .card .idx .s{font-size:15px!important}
+    #hand .card.legal{--lift:-12px}
+    #hand .card.selected{--lift:-26px}
+    #yourturn{font-size:12.5px;min-height:24px;padding:3px 13px}
+    #southpill{margin-top:2px;min-height:34px;font-size:13px}
+    #confirm{width:56px;height:56px;bottom:calc(118px + env(safe-area-inset-bottom))}
+    .menuCard{left:auto;right:10px;width:min(360px,92vw)}
+    #socialPanel{max-height:92dvh;left:auto;width:min(480px,100vw)}
+    #emoteGrid button{min-height:54px;font-size:32px}
+    .homePlay{min-height:52px}
+    .sheet{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+  }
+
+  @media (max-width:430px) and (orientation:portrait){
+    .hud{gap:4px}
+    .pill{padding:6px 7px;font-size:12.5px;gap:3px}
+    #timerPill{min-width:64px}
+    .woodbtn{width:41px;height:44px}
+  }
+  @media (max-width:360px) and (orientation:portrait){
+    .woodbtn{width:39px}
+    #timerPill{min-width:60px}
+  }
 </style>
 </head>
 <body>
@@ -765,6 +1014,7 @@
     <button class="woodbtn" id="rulesBtn" title="Rules">📖</button>
     <button class="woodbtn" id="soundBtn" title="Sound">🔊</button>
     <button class="woodbtn" id="settingsBtn" title="Lobby / New Game">⚙️</button>
+    <button class="woodbtn" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
   </div>
   <div id="connPill"></div>
   <div id="seats"></div>
@@ -777,6 +1027,13 @@
   <button id="confirm" title="Play selected card">✓</button>
   <div id="socialLayer"></div>
 </div>
+<div id="menuSheet" aria-label="Game menu"><div class="menuCard">
+  <button id="menuRulesBtn">📖 Rules</button>
+  <button id="menuSoundBtn">🔊 Sound</button>
+  <button id="menuLobbyBtn">⚙️ Lobby / New Game</button>
+  <button id="menuLeaveBtn" class="danger">🚪 Leave Game</button>
+  <button id="menuCloseBtn">✕ Close</button>
+</div></div>
 <div id="socialPanel" aria-label="Emotes and chat">
   <div class="socialHead">
     <button id="tabEmotes" class="sel">😀 Emotes</button>
@@ -813,6 +1070,7 @@
           <input id="homeCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" enterkeyhint="go" placeholder="Enter code" aria-label="4-digit room code">
           <button id="homeJoinBtn">Join</button>
         </div>
+        <button class="homePlay quick" id="rejoinBtn" hidden style="margin:12px auto 0;max-width:360px">↩ Rejoin Room</button>
         <div id="inviteJoin" hidden>
           <button class="homePlay wa" id="joinRoomBtn">💬 Join Game</button>
         </div>
@@ -1264,7 +1522,7 @@ class HostRoom{
   emit(){ this.seq++; this.onChange(this); }
   humanCount(){ return this.seats.filter(s=>s.type==="human"&&s.connected).length; }
   publicSeats(){ return this.seats.map(s=>({name:s.name,type:s.type,connected:!!s.connected,
-      peerId:s.peerId||"",voiceOn:!!s.voiceOn,voiceMuted:!!s.voiceMuted})); }
+      reserved:!!(s.reclaimDeviceId||s.reclaimToken),peerId:s.peerId||"",voiceOn:!!s.voiceOn,voiceMuted:!!s.voiceMuted})); }
   setVoice(seat,on,muted){ const s=this.seats[seat]; if(!s) return;
     s.voiceOn=!!on; s.voiceMuted=!!muted; this.emit(); }
   setPeerId(seat,peerId){ const s=this.seats[seat]; if(!s) return;
@@ -1283,14 +1541,14 @@ class HostRoom{
         message:"Already playing in this browser."};
       if(mine>0){ const keep=this.seats[mine].name||name;
         this.seats[mine]={name:keep,type:"human",connected:true,token:token||"",deviceId,peerId,voiceOn:false,voiceMuted:false};
-        this.emit(); return {ok:true,seat:mine,rejoined:true}; }
+        this.emit(); if(this.started) this.maybeAI(); return {ok:true,seat:mine,rejoined:true}; }
     }
     let i = this.seats.findIndex(s=>s.reclaimToken && token && s.reclaimToken===token);
     if(i<0) i = this.seats.findIndex(s=>s.reclaimName && !s.connected &&
       !s.reclaimDeviceId && s.reclaimName.toLowerCase()===name.toLowerCase());
     if(i>=0){ this.seats[i]={name,type:"human",connected:true,token:token||"",deviceId,peerId,voiceOn:false,voiceMuted:false};
-      this.emit(); return {ok:true,seat:i,rejoined:true}; }
-    if(this.started) return {ok:false,error:"started",message:"That game has already started."};
+      this.emit(); if(this.started) this.maybeAI(); return {ok:true,seat:i,rejoined:true}; }
+    if(this.started) return {ok:false,error:"started",message:"Match already started — only its players can rejoin."};
     i = this.seats.findIndex(s=>s.type==="open");
     if(i<0) return {ok:false,error:"full",message:"That room is full."};
     this.seats[i]={name,type:"human",connected:true,token:token||"",deviceId,peerId,voiceOn:false,voiceMuted:false};
@@ -1575,9 +1833,11 @@ setInterval(paintTimer,500);
 let audioCtx=null;
 function ac(){
   if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
-  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+  if(audioCtx && audioCtx.state==="suspended"){ const p=audioCtx.resume(); if(p&&p.catch)p.catch(()=>{}); }
   return audioCtx;
 }
+/* iOS unlock: create/resume the context inside the first real touch. */
+["pointerdown","touchend"].forEach(ev=>document.addEventListener(ev,()=>{ if(settings.sound) ac(); },{passive:true}));
 function tone(freq,dur,type,vol,delay){
   if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
   const t=ctx.currentTime+(delay||0);
@@ -1586,23 +1846,95 @@ function tone(freq,dur,type,vol,delay){
   g.gain.setValueAtTime(vol||.15,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+dur+.02);
 }
-function noiseBurst(dur,vol,delay){
+let noiseBuf=null, sfxBus=null;
+function sfxOut(ctx){
+  if(!sfxBus){
+    sfxBus=ctx.createGain(); sfxBus.gain.value=.9;
+    try{ const comp=ctx.createDynamicsCompressor();
+      comp.threshold.value=-18; comp.knee.value=18; comp.ratio.value=6;
+      comp.attack.value=.003; comp.release.value=.12;
+      sfxBus.connect(comp).connect(ctx.destination);
+    }catch(e){ sfxBus.connect(ctx.destination); }
+  }
+  return sfxBus;
+}
+function getNoiseBuf(ctx){
+  if(!noiseBuf){
+    const len=ctx.sampleRate; noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); let last=0;
+    for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+.02*w)/1.02; d[i]=w*.72+last*1.4; }
+  }
+  return noiseBuf;
+}
+/* Filtered-noise layer with a fast paper-like envelope.
+   opts: {type, freq, freqEnd, q, rate} — freq/rate carry the pitch variation. */
+function noiseBurst(dur,vol,delay,opts){
   if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
-  const t=ctx.currentTime+(delay||0), len=ctx.sampleRate*dur;
-  const buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
-  const src=ctx.createBufferSource(); src.buffer=buf;
-  const f=ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=2400;
-  const g=ctx.createGain(); g.gain.value=vol;
-  src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+  opts=opts||{};
+  const t=ctx.currentTime+(delay||0);
+  const src=ctx.createBufferSource(); src.buffer=getNoiseBuf(ctx);
+  src.playbackRate.value=opts.rate||1;
+  src.loop=true;
+  const f=ctx.createBiquadFilter(); f.type=opts.type||"bandpass";
+  f.frequency.setValueAtTime(opts.freq||2400,t);
+  if(opts.freqEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40,opts.freqEnd),t+dur);
+  f.Q.value=opts.q==null?.9:opts.q;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+Math.min(.008,dur*.3));
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f).connect(g).connect(sfxOut(ctx));
+  src.start(t,Math.random()*.5); src.stop(t+dur+.03);
+}
+/* Soft table thump under the slap: pitch-dropping sine, felt more than heard. */
+function cardThump(vol,delay,pitch){
+  if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
+  const t=ctx.currentTime+(delay||0);
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(150*pitch,t);
+  o.frequency.exponentialRampToValueAtTime(68*pitch,t+.085);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.1);
+  o.connect(g).connect(sfxOut(ctx)); o.start(t); o.stop(t+.12);
+}
+/* Realistic card discard: paper flick whoosh -> snap as the card lands -> soft thump.
+   Slight random pitch/volume per play so repeats never sound robotic. */
+function cardSlap(strength){
+  if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
+  const s=strength||1;
+  const pitch=.92+Math.random()*.18;           // 0.92–1.10
+  const vol=(.9+Math.random()*.2)*s;
+  // 1) flick: card slicing through the air, brightness rising
+  noiseBurst(.055,.10*vol,0,{type:"bandpass",freq:1500*pitch,freqEnd:3400*pitch,q:.7,rate:pitch});
+  // 2) paper snap: the slap itself, short and crisp
+  noiseBurst(.075,.30*vol,.028,{type:"bandpass",freq:1900*pitch,freqEnd:1100*pitch,q:.55,rate:pitch});
+  noiseBurst(.04,.16*vol,.03,{type:"highpass",freq:4200*pitch,q:.4,rate:pitch});
+  // 3) landing body: low paper/table knock + soft thump
+  noiseBurst(.09,.12*vol,.032,{type:"lowpass",freq:620*pitch,q:.4,rate:pitch});
+  cardThump(.16*vol,.03,pitch);
+}
+/* Trick collect: soft gather shuffle — a few gentle paper slides, then a muted stack tap. */
+function cardGather(){
+  if(!settings.sound) return; const ctx=ac(); if(!ctx) return;
+  const pitch=.95+Math.random()*.1;
+  for(let i=0;i<4;i++){
+    noiseBurst(.09,.055,i*.055,{type:"bandpass",freq:(2300-i*260)*pitch,freqEnd:(1500-i*160)*pitch,q:.6,rate:pitch});
+  }
+  noiseBurst(.06,.07,.23,{type:"lowpass",freq:700*pitch,q:.4,rate:pitch});
+  cardThump(.07,.23,pitch);
 }
 const sfx = {
-  flick(){ noiseBurst(.07,.25); },
-  deal(){ for(let i=0;i<13;i++) noiseBurst(.04,.10,i*.026); },
+  flick(){ cardSlap(1); },
+  discard(){ cardSlap(1); },
+  sweep(){ cardGather(); },
+  deal(){ for(let i=0;i<13;i++){ const p=.94+Math.random()*.12;
+    noiseBurst(.045,.07,i*.026,{type:"bandpass",freq:2600*p,freqEnd:1700*p,q:.6,rate:p}); } },
   tap(){ tone(880,.06,"triangle",.08); },
   invalid(){ tone(160,.12,"square",.07); tone(140,.12,"square",.07,.07); },
   chime(){ tone(784,.35,"sine",.14); tone(1175,.45,"sine",.12,.09); },
-  queen(){ [220,261.6,311.1].forEach((f,i)=>tone(f,.8,"triangle",.16,i*.05)); noiseBurst(.25,.2); },
+  queen(){ cardSlap(1.25); [220,261.6,311.1].forEach((f,i)=>tone(f,.8,"triangle",.15,.04+i*.05)); },
   bonus(){ [523,659,784,1047].forEach((f,i)=>tone(f,.4,"sine",.14,i*.11)); }
 };
 function buzz(pattern){ if(settings.vibrate && navigator.vibrate) navigator.vibrate(pattern); }
@@ -1748,7 +2080,8 @@ function render(){
     else if(hand.length<prevHandCount) cls+=" refan";
     return cardHTML(c,{fontSize:21,cls,attrs:`data-card="${c.id}" style="animation-delay:${dealing?i*14:(cls.includes("refan")?i*18:0)}ms"`});
   }).join("");
-  if(handHTML!==_sigHand){_sigHand=handHTML;$("hand").innerHTML=handHTML;
+  const handOut=handHTML; // one row fan at every size
+  if(handOut!==_sigHand){_sigHand=handOut;$("hand").innerHTML=handOut;
     document.querySelectorAll("#hand .card").forEach(el=>{
       el.addEventListener("click",()=>onHandCard(el.dataset.card,el));
     });}
@@ -1767,16 +2100,23 @@ function render(){
 }
 function fitHand(count){
   const handEl=$("hand"); if(!count) return;
-  const cardW=(innerHeight<=500&&innerWidth>innerHeight)?56:(innerWidth<=700?60:Math.min(88,Math.max(54,innerWidth*.105)));
-  const avail=Math.min(innerWidth-12,900);
+  const portrait=innerHeight>innerWidth, vw=innerWidth, vh=innerHeight;
+  let cardW; const perRow=count;
+  if(vw<=700&&portrait){ cardW=vh<640?Math.min(76,Math.max(66,vw*.225)):Math.min(92,Math.max(74,vw*.23)); }
+  else if(vh<=500&&vw>vh){ cardW=58; }
+  else cardW=Math.min(88,Math.max(54,vw*.105));
+  const avail=Math.min(vw-8,900);
   let overlap=-34;
-  if(count>1){
-    const step=Math.min(cardW-6,(avail-cardW)/(count-1));
+  if(perRow>1){
+    const step=Math.min(cardW-4,(avail-cardW)/(perRow-1));
     overlap=-(cardW-step);
   }
+  handEl.style.setProperty("--cardw",cardW+"px");
   handEl.style.setProperty("--overlap",overlap+"px");
 }
-addEventListener("resize",()=>{ if(G) fitHand(G.hands[bottomSeat()].length); });
+let _rzT=null;
+addEventListener("resize",()=>{ clearTimeout(_rzT); _rzT=setTimeout(()=>{ if(G) render(); },120); });
+addEventListener("orientationchange",()=>setTimeout(()=>{ if(G) render(); },250));
 function ctx(){ return {heartsBroken:G.heartsBroken,trickNumber:G.trickNumber,safeT1:settings.safeT1}; }
 
 /* ---------- Game flow ---------- */
@@ -1892,6 +2232,7 @@ function resolveTrick(){
   G.wonCards[winner].push(...G.trick.map(p=>p.card));
   G.tricksWon[winner]++; G.roundTaken[winner]+=pts; G.lastWinner=winner;
   const pos=displayPos(winner);
+  sfx.sweep();
   $("trick").classList.add("sweep-"+pos);
   const av=$("avatar-"+winner); if(av) av.classList.add("pop");
   if(pts>0){ sfx.chime(); buzz([40,60,40]); const sp=document.querySelector(`[data-score-seat="${winner}"]`); if(sp) sp.classList.add("penalty-flash"); } else buzz(30);
@@ -2011,6 +2352,30 @@ document.querySelectorAll(".modebtn").forEach(b=>b.addEventListener("click",()=>
   sfx.tap(); renderLobby();
 }));
 $("settingsBtn").addEventListener("click",()=>{ flowToken++; sfx.tap(); renderLobby(); $("lobbyOverlay").classList.add("show"); });
+/* Mobile overflow menu + forgiving hand taps */
+(function(){
+  const sheet=$("menuSheet"); if(!sheet) return;
+  const close=()=>sheet.classList.remove("show");
+  $("menuBtn").addEventListener("click",()=>{ sfx.tap();
+    $("menuSoundBtn").textContent=settings.sound?"🔊 Sound: On":"🔇 Sound: Off";
+    sheet.classList.add("show"); });
+  sheet.addEventListener("click",e=>{ if(e.target===sheet) close(); });
+  $("menuCloseBtn").addEventListener("click",close);
+  $("menuRulesBtn").addEventListener("click",()=>{ close(); $("rulesBtn").click(); });
+  $("menuSoundBtn").addEventListener("click",()=>{ $("soundBtn").click(); close(); });
+  $("menuLobbyBtn").addEventListener("click",()=>{ close(); $("settingsBtn").click(); });
+  $("menuLeaveBtn").addEventListener("click",()=>{ close(); if(typeof exitToHome==="function") exitToHome(); });
+  /* Tap between cards -> nearest card in that row (wider effective targets) */
+  $("hand").addEventListener("click",e=>{
+    if(e.target.closest(".card")) return;
+    const cards=[...document.querySelectorAll("#hand .card")]; if(!cards.length) return;
+    let best=null,bd=1e18;
+    for(const el of cards){ const r=el.getBoundingClientRect();
+      const d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+      if(d<bd){bd=d;best=el;} }
+    if(best&&bd<90) onHandCard(best.dataset.card,best);
+  });
+})();
 $("lobbyClose").addEventListener("click",()=>{
   $("lobbyOverlay").classList.remove("show");
   if(G.phase==="playing") advance(); else render();
@@ -2199,6 +2564,28 @@ function kbStripRoomParam(){
       history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||"")); }
   }catch(e){}
 }
+/* Rejoin ongoing match: guest seat is reserved host-side for the whole
+   match (bot covers turns). Locally we only remember the room so home can
+   offer an explicit Rejoin tap — never auto-join. */
+function kbSaveRejoin(){
+  if(NET.role!=="guest"||!NET.started||!NET.code) return;
+  try{ localStorage.setItem("kb-rejoin",JSON.stringify(
+    {code:NET.code,name:NET.name||storeGet("kb-p2p-name"),ts:Date.now()})); }catch(e){}
+  kbPaintRejoin();
+}
+function kbReadRejoin(){
+  try{ const r=JSON.parse(localStorage.getItem("kb-rejoin")||"null");
+    if(r&&/^\d{4}$/.test(r.code||"")&&Date.now()-(r.ts||0)<6*3600*1000) return r;
+  }catch(e){}
+  return null;
+}
+function kbClearRejoin(){ try{localStorage.removeItem("kb-rejoin");}catch(e){} kbPaintRejoin(); }
+function kbPaintRejoin(){
+  const b=document.getElementById("rejoinBtn"); if(!b) return;
+  const r=kbReadRejoin();
+  b.hidden=!r||!!NET.role;
+  if(r) b.textContent="↩ Rejoin Room "+r.code;
+}
 function kbUserStart(){ // explicit tap = fresh intent, clears exited flag
   NET.exited=false;
   try{ sessionStorage.removeItem("kb-exited"); sessionStorage.removeItem("kb-exited-room"); }catch(e){}
@@ -2207,6 +2594,10 @@ function kbSessionAlive(gen){ return !NET.exited && gen===NET.sessionGen; }
 function exitToHome(){
   if(typeof clearSocial==="function") clearSocial();
   const exitedRoom=NET.code||"";
+  // Leaving a STARTED match as guest keeps the rejoin option (seat reserved,
+  // bot covers). Leaving lobby/quick-search/hosting cancels fully.
+  const keepRejoin=NET.role==="guest"&&NET.started&&!!NET.code&&!G.gameOver;
+  if(keepRejoin) kbSaveRejoin(); else kbClearRejoin();
   NET.exited=true; NET.sessionGen++; flowToken++;
   try{ sessionStorage.setItem("kb-exited","1");
        if(exitedRoom) sessionStorage.setItem("kb-exited-room",exitedRoom);
@@ -2230,7 +2621,7 @@ function exitToHome(){
   $("scoreOverlay").classList.remove("show");
   settings.mode="solo";
   newMatch(); G.hands=dealHands(); G.round=1; G.phase="idle";
-  renderLobby(); render(); paintTimer();
+  renderLobby(); render(); paintTimer(); kbPaintRejoin();
   $("lobbyOverlay").classList.add("show");
 }
 window.__kbTabActiveCheck=()=>!!(NET.role||NET.peer||NET.hostConn||NET.tryRoom);
@@ -2373,6 +2764,8 @@ function applySnapshot(snap){
      matchStartedAt:st.matchStartedAt||0,matchEndedAt:st.matchEndedAt||0,
      clockOffset:st.serverNow?(st.serverNow-Date.now()):0};
   NET.started=snap.started; NET.mySeat=snap.yourSeat;
+  if(snap.started&&NET.role==="guest"&&!st.gameOver) kbSaveRejoin();
+  if(st.gameOver) kbClearRejoin();
   if(typeof snap.hostSeat==="number") NET.hostSeat=snap.hostSeat;
   if(snap.started) p2pStatus(""); // clear any lobby banner at game start
   dealing=!!st.dealing; shieldFor=-1;
@@ -2401,13 +2794,18 @@ function applySnapshot(snap){
   }
   if(st.phase==="dealing" && NET.prevPhase!=="dealing"){ sfx.deal(); buzz([12,40,12]); }
   NET.prevPhase=st.phase;
+  const enteringSweep = st.phase==="sweep" && NET.prevSweepPhase!=="sweep";
+  NET.prevSweepPhase=st.phase;
   render();
   if(st.phase==="sweep" && st.sweepWinner>=0){
     const pos=displayPos(st.sweepWinner);
     $("trick").classList.add("sweep-"+pos);
     const av=$("avatar-"+st.sweepWinner); if(av) av.classList.add("pop");
-    const pts=st.trick.reduce((sum,p)=>sum+cardPoints(p.card),0);
-    if(pts>0){ sfx.chime(); buzz([40,60,40]); }
+    if(enteringSweep){
+      sfx.sweep();
+      const pts=st.trick.reduce((sum,p)=>sum+cardPoints(p.card),0);
+      if(pts>0){ sfx.chime(); buzz([40,60,40]); }
+    }
   }
   if(st.phase==="roundover" && st.lastResults){
     showScorecard(st.lastResults, st.gameOver);
@@ -3174,8 +3572,8 @@ function socialPos(seat){
   if(av&&table){ const a=av.getBoundingClientRect(),t=table.getBoundingClientRect();
     if(a.width) return {x:a.left-t.left+a.width/2,y:a.top-t.top+a.height/2}; }
   const pos=displayPos(seat);
-  return {x:innerWidth*(pos==="west"?.14:pos==="east"?.86:.5),
-          y:innerHeight*(pos==="north"?.16:pos==="south"?.82:.45)};
+  return {x:innerWidth*(pos==="west"?.12:pos==="east"?.88:.5),
+          y:innerHeight*(pos==="north"?.17:pos==="south"?.82:.39)};
 }
 function showSocial(seat,kind,payload){
   if(!kbSocialValid(kind,payload)) return;
@@ -3195,7 +3593,9 @@ function showSocial(seat,kind,payload){
     if(!panelOpen&&seat!==socialMySeat()){ SOCIAL.unread++; }
     $("chatDot").classList.toggle("show",SOCIAL.unread>0);
   }
-  el.style.left=p.x+"px"; el.style.top=p.y+"px";
+  const bw=kind==="emote"?90:Math.min(220,innerWidth*0.62);
+  el.style.left=Math.max(bw/2+6,Math.min(innerWidth-bw/2-6,p.x))+"px";
+  el.style.top=Math.max(86,Math.min(innerHeight-150,p.y))+"px";
   layer.appendChild(el);
   setTimeout(()=>{ try{el.remove();}catch(e){} },kind==="emote"?2150:3450);
 }
@@ -3251,6 +3651,18 @@ function botReact(winnerSeat){
   const emote=seat===winnerSeat?4:7; // 😱 took Kali Begam / 🥳 someone else did
   setTimeout(()=>{ if(!(typeof NET!=="undefined"&&NET.role)) showSocial(seat,"emote",emote); },500);
 }
+function kbSocialViewport(){
+  const panel=$("socialPanel"); if(!panel) return;
+  const vv=window.visualViewport;
+  if(vv&&panel.classList.contains("show")){
+    panel.style.maxHeight=Math.min(innerHeight*0.72,vv.height*0.92)+"px";
+    panel.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px";
+  }else{ panel.style.maxHeight=""; panel.style.bottom=""; }
+}
+if(window.visualViewport){
+  visualViewport.addEventListener("resize",kbSocialViewport);
+  visualViewport.addEventListener("scroll",kbSocialViewport);
+}
 function openSocial(tab){
   SOCIAL.tab=tab;
   $("socialPanel").classList.add("show");
@@ -3259,9 +3671,9 @@ function openSocial(tab){
   $("emoteGrid").style.display=tab==="emotes"?"grid":"none";
   $("chatPane").classList.toggle("show",tab==="chat");
   if(tab==="chat"){ SOCIAL.unread=0; $("chatDot").classList.remove("show"); renderChatHistory(); }
-  sfx.tap();
+  kbSocialViewport(); sfx.tap();
 }
-function closeSocial(){ $("socialPanel").classList.remove("show"); }
+function closeSocial(){ $("socialPanel").classList.remove("show"); kbSocialViewport(); const i=$("chatInput"); if(i&&document.activeElement===i)i.blur(); }
 function clearSocial(){ SOCIAL.history=[]; SOCIAL.unread=0; SOCIAL._relayAt={};
   const d=$("chatDot"); if(d) d.classList.remove("show");
   const l=$("socialLayer"); if(l) l.innerHTML=""; closeSocial(); renderChatHistory(); }
@@ -3641,7 +4053,9 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
   const params=new URLSearchParams(location.search);
   const room=(params.get("room")||"").replace(/\D/g,"").slice(0,4);
   let exitedRoom=""; try{ exitedRoom=sessionStorage.getItem("kb-exited-room")||""; }catch(e){}
-  if(room.length===4 && exitedRoom && room===exitedRoom){
+  kbPaintRejoin();
+  const rj=kbReadRejoin();
+  if(room.length===4 && exitedRoom && room===exitedRoom && !(rj&&rj.code===room)){
     // Same link after Exit: stay home, strip the param, never auto-rejoin.
     NET.exited=true; kbStripRoomParam();
   } else if(room.length===4){
@@ -3677,6 +4091,17 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
   paintSound();
   soundBtn.addEventListener("click",()=>{ settings.sound=!settings.sound; paintSound(); if(settings.sound)sfx.tap(); render(); });
   $("backHomeBtn").addEventListener("click",()=>{ exitToHome(); });
+  $("rejoinBtn").addEventListener("click",async()=>{
+    const r=kbReadRejoin(); if(!r) return;
+    kbUserStart(); ac(); sfx.tap();
+    if(r.name){ $("p2pName").value=r.name; }
+    settings.mode="p2p"; renderLobby();
+    const res=await joinRoom(r.code,0,11000);
+    if(res.ok){ kbPaintRejoin(); toast("Rejoined — your seat is restored 🎉",4500); requestWakeLock(); }
+    else if(res.reason==="started"||res.reason==="not-found"||res.reason==="timeout"){
+      toast("That match has ended.",4000); kbClearRejoin();
+    }
+  });
   const room=(new URLSearchParams(location.search).get("room")||"").replace(/\D/g,"").slice(0,4);
   if(room.length===4 && !$("waJoinOverlay")){
     $("p2pCode").value=room;
