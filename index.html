@@ -41,6 +41,8 @@
     padding:8px 14px;font-size:15px;font-weight:bold;letter-spacing:.5px;cursor:pointer;color:#F7F0E2;
     display:flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
   .pill:active{transform:scale(.96)}
+  #timerPill{cursor:default;font-variant-numeric:tabular-nums;min-width:74px;justify-content:center}
+  @media (max-width:430px){#timerPill{min-width:64px;padding:7px 9px;font-size:13px}.pill{padding:7px 10px;font-size:13px}}
   .woodbtn{width:40px;height:40px;border-radius:9px;cursor:pointer;border:1px solid #3d1d08;
     background:linear-gradient(160deg,#8a4d22,#6B3414 55%,#4e250d);color:#F7F0E2;font-size:19px;
     display:flex;align-items:center;justify-content:center;
@@ -78,7 +80,7 @@
 
   /* ---------- Trick cluster ---------- */
   #trick{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:15;width:230px;height:210px;
-    transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .55s}
+    transition:transform .32s cubic-bezier(.5,0,.8,.4),opacity .32s}
   #trick.sweep-north{transform:translate(-50%,-190%) scale(.25);opacity:0}
   #trick.sweep-south{transform:translate(-50%,90%) scale(.25);opacity:0}
   #trick.sweep-west{transform:translate(-190%,-50%) scale(.25);opacity:0}
@@ -88,10 +90,10 @@
   .trickcard.pos-south{left:50%;bottom:0;margin-left:-32px}
   .trickcard.pos-west{left:0;top:50%;margin-top:-45px}
   .trickcard.pos-east{right:0;top:50%;margin-top:-45px}
-  .trickcard.from-south{animation:flyS .45s cubic-bezier(.2,.9,.3,1.15)}
-  .trickcard.from-north{animation:flyN .45s cubic-bezier(.2,.9,.3,1.15)}
-  .trickcard.from-west{animation:flyW .45s cubic-bezier(.2,.9,.3,1.15)}
-  .trickcard.from-east{animation:flyE .45s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-south{animation:flyS .26s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-north{animation:flyN .26s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-west{animation:flyW .26s cubic-bezier(.2,.9,.3,1.15)}
+  .trickcard.from-east{animation:flyE .26s cubic-bezier(.2,.9,.3,1.15)}
   @keyframes flyS{from{transform:translateY(46vh) scale(1.25)}}
   @keyframes flyN{from{transform:translateY(-34vh) scale(.8)}}
   @keyframes flyW{from{transform:translateX(-42vw) rotate(-50deg)}}
@@ -131,7 +133,7 @@
   #hand .card.legal{transform:translateY(-18px);background:#FFFFFF}
   #hand .card.illegal{transform:translateY(0);background:#C8C9CE;filter:saturate(.55)}
   #hand .card.selected{transform:translateY(-38px);box-shadow:0 0 0 3px #FFD659,0 12px 22px rgba(0,0,0,.55)}
-  #hand .card.dealin{animation:dealin .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+  #hand .card.dealin{animation:dealin .32s cubic-bezier(.2,.9,.3,1.1) backwards}
   @keyframes dealin{from{transform:translateY(-42vh) scale(.45) rotate(9deg);opacity:0}}
   #hand .card.wobble{animation:wobble .32s ease-in-out}
   @keyframes wobble{25%{margin-left:calc(var(--overlap,-34px) + 5px)}75%{margin-left:calc(var(--overlap,-34px) - 5px)}}
@@ -692,12 +694,73 @@
   #micBtn.muted{background:linear-gradient(160deg,#b3242e,#7d1420);color:#fff}
   .avatar.speaking{box-shadow:0 0 0 3px #4ade80,0 0 18px 4px rgba(74,222,128,.85)!important;transition:box-shadow .12s}
   .voiceico{font-size:11px;margin-left:3px}
+  /* social: emotes + chat */
+  #chatBtn{position:relative}
+  #chatDot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;
+    background:#e33;border:2px solid #fff;display:none}
+  #chatDot.show{display:block}
+  #socialLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+  .emoteFloat{position:absolute;transform:translate(-50%,-50%);text-align:center;
+    animation:emotePop 2.1s ease-out forwards;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+  .emoteFloat .em{font-size:52px;line-height:1;display:block}
+  .emoteFloat .nm{font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);
+    border-radius:8px;padding:1px 7px}
+  @keyframes emotePop{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}
+    14%{opacity:1;transform:translate(-50%,-60%) scale(1.18)}
+    26%{transform:translate(-50%,-75%) scale(1)}
+    78%{opacity:1}100%{opacity:0;transform:translate(-50%,-135%) scale(1)}}
+  .chatBubble{position:absolute;transform:translate(-50%,-100%);max-width:190px;
+    background:#fff;color:#17301f;font-size:13px;font-weight:600;border-radius:13px;
+    padding:6px 10px;box-shadow:0 4px 14px rgba(0,0,0,.4);word-break:break-word;
+    animation:bubbleIn 3.4s ease-out forwards}
+  @keyframes bubbleIn{0%{opacity:0;transform:translate(-50%,-80%) scale(.7)}
+    10%{opacity:1;transform:translate(-50%,-115%) scale(1)}
+    85%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(1)}}
+  #socialPanel{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;
+    max-height:74dvh;background:linear-gradient(180deg,#14532d,#0b3520);color:#fff;
+    border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.55);
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));flex-direction:column}
+  #socialPanel.show{display:flex}
+  .socialHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .socialHead button{border:0;border-radius:11px;padding:9px 16px;font-size:15px;font-weight:800;
+    background:rgba(255,255,255,.16);color:#fff;cursor:pointer;min-height:42px}
+  .socialHead button.sel{background:#FFD659;color:#17301f}
+  .socialHead .sp{flex:1}
+  #socialClose{background:rgba(255,255,255,.16)!important;width:42px;padding:0!important;font-size:17px}
+  #emoteGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow-y:auto}
+  #emoteGrid button{font-size:31px;padding:9px 0;border:0;border-radius:13px;cursor:pointer;
+    background:rgba(255,255,255,.13);min-height:56px}
+  #emoteGrid button:active{background:#FFD659}
+  #chatPane{display:none;flex-direction:column;min-height:0}
+  #chatPane.show{display:flex}
+  #chatHistory{overflow-y:auto;min-height:64px;max-height:26dvh;display:flex;
+    flex-direction:column;gap:5px;padding:4px 2px}
+  #chatHistory .msg{font-size:14px;background:rgba(255,255,255,.12);border-radius:11px;
+    padding:6px 10px;align-self:flex-start;max-width:88%;word-break:break-word}
+  #chatHistory .msg.mine{align-self:flex-end;background:#1f7a45}
+  #chatHistory .msg b{color:#FFD659}
+  #chatHistory .empty{opacity:.65;font-size:13px;text-align:center;padding:12px}
+  #quickChats{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:24dvh;padding:7px 0}
+  #quickChats button{border:0;border-radius:16px;padding:8px 12px;font-size:13.5px;font-weight:700;
+    background:rgba(255,255,255,.16);color:#fff;cursor:pointer;min-height:38px}
+  #quickChats button:active{background:#FFD659;color:#17301f}
+  .chatInputRow{display:flex;gap:8px;margin-top:6px}
+  #chatInput{flex:1;border:0;border-radius:13px;padding:12px;font-size:16px;min-height:48px}
+  #chatSend{border:0;border-radius:13px;padding:0 20px;font-size:16px;font-weight:800;
+    background:#22a35a;color:#fff;cursor:pointer;min-height:48px}
+  @media (max-width:700px){ /* keep top bar uncrowded: social buttons drop a row */
+    #emoteBtn,#chatBtn{position:fixed;top:calc(60px + env(safe-area-inset-top));z-index:31}
+    #chatBtn{right:calc(8px + env(safe-area-inset-right))}
+    #emoteBtn{right:calc(58px + env(safe-area-inset-right))}
+  }
 </style>
 </head>
 <body>
 <div id="table">
-  <div class="hud left"><button class="pill" id="ledgerBtn" title="Scoreboard">📋 <span id="roundPill">1 · 25</span></button></div>
+  <div class="hud left"><button class="pill" id="ledgerBtn" title="Scoreboard">📋 <span id="roundPill">1 · 25</span></button><span class="pill" id="timerPill" title="Match time">⏱ 00:00</span></div>
   <div class="hud right">
+    <button class="woodbtn" id="emoteBtn" title="Emotes">😀</button>
+    <button class="woodbtn" id="chatBtn" title="Chat">💬<span id="chatDot"></span></button>
     <button class="woodbtn" id="micBtn" title="Voice chat">🎤</button>
     <button class="woodbtn" id="rulesBtn" title="Rules">📖</button>
     <button class="woodbtn" id="soundBtn" title="Sound">🔊</button>
@@ -712,6 +775,24 @@
     <div id="southpill"></div>
   </div>
   <button id="confirm" title="Play selected card">✓</button>
+  <div id="socialLayer"></div>
+</div>
+<div id="socialPanel" aria-label="Emotes and chat">
+  <div class="socialHead">
+    <button id="tabEmotes" class="sel">😀 Emotes</button>
+    <button id="tabChat">💬 Chat</button>
+    <span class="sp"></span>
+    <button id="socialClose" aria-label="Close">✕</button>
+  </div>
+  <div id="emoteGrid"></div>
+  <div id="chatPane">
+    <div id="chatHistory"><div class="empty">No messages yet — say hi! 👋</div></div>
+    <div id="quickChats"></div>
+    <div class="chatInputRow">
+      <input id="chatInput" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Type a message…" aria-label="Chat message">
+      <button id="chatSend">Send</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -808,9 +889,9 @@
       <p>Points add up across rounds. The first player to reach <b>100 or more</b> at the end of a round <b>loses</b>.</p>
       <p>The player with the <b>lowest total</b> is the winner — so dump the Queen on someone else!</p></div>
     <div class="col"><h3>Trick Rules</h3>
-      <p><b>2♣</b> leads the first trick.</p>
+      <p>Player holding <b>2♣</b> leads the first trick — and may play <b>any card</b>.</p>
       <p>Follow the led suit if you can. Void? Play anything — perfect time to dump <b>Q♠</b> or <span class="red"><b>♥</b></span>.</p>
-      <p><span class="red"><b>♥</b></span> cannot be led until hearts are broken — but a ♥ may be discarded on the first trick if you are void in the led suit. <b>Q♠</b> stays back on trick 1.</p>
+      <p><span class="red"><b>♥</b></span> can be led or discarded on <b>any trick</b>, including the first. <b>Q♠</b> can also be played on trick 1.</p>
       <p>Highest card of the led suit wins the trick and leads next.</p></div>
   </div>
 </div></div></div>
@@ -869,29 +950,13 @@ function dealHands(rng){
   return hands.map(sortHand);
 }
 function legalMoves(hand,trick,ctx){
-  // trick: [{seat,card}], ctx:{heartsBroken,trickNumber,safeT1}
-  let legal;
-  if(ctx.trickNumber===1 && trick.length===0){
-    const twoClubs=hand.find(c=>c.suit==="clubs"&&c.rank===2);
-    if(twoClubs) return [twoClubs]; // 2♣ must lead trick 1
-  }
-  if(trick.length===0){
-    legal = hand.slice();
-    if(!ctx.heartsBroken){
-      const nonHearts = legal.filter(c=>c.suit!=="hearts");
-      if(nonHearts.length) legal = nonHearts;
-    }
-  } else {
-    const led = trick[0].card.suit;
-    const follow = hand.filter(c=>c.suit===led);
-    legal = follow.length ? follow : hand.slice();
-  }
-  if(ctx.safeT1 && ctx.trickNumber===1){
-    // Hearts may be discarded on trick 1; only Q♠ is held back, and only
-    // while a non-penalty card is playable (all-penalty hand may play her).
-    if(legal.some(c=>!isPenalty(c))) legal = legal.filter(c=>!isQueenSpades(c));
-  }
-  return legal;
+  // trick: [{seat,card}], ctx kept for compatibility.
+  // Rules: 2♣ holder leads trick 1 but may play ANY card; hearts may be
+  // led/discarded on any trick; Q♠ allowed trick 1. Only follow-suit binds.
+  if(trick.length===0) return hand.slice();
+  const led = trick[0].card.suit;
+  const follow = hand.filter(c=>c.suit===led);
+  return follow.length ? follow : hand.slice();
 }
 function trickWinnerSeat(trick){
   const led = trick[0].card.suit;
@@ -941,7 +1006,7 @@ function aiChoose(hand,trick,ctx){
     // Dump Q♠ onto A♠/K♠ already on the table.
     if(led==="spades" && holdsQueen && trick.some(p=>p.card.suit==="spades" && p.card.rank>12)){
       const queen=legal.find(isQueenSpades);
-      if(queen) return queen; // legal here only if Safe Trick 1 permits (all-penalty hand)
+      if(queen) return queen; // dump her on A♠/K♠
     }
     const duck = follow.filter(c=>c.rank<winningRank).sort((a,b)=>b.rank-a.rank);
     const wantDuck = penaltyOnTable>0 || ctx.myTricks===0 ||
@@ -981,6 +1046,16 @@ if(typeof module!=="undefined" && module.exports){
 const P2P_PROTOCOL_VERSION = 1;
 const P2P_BOT_NAMES = ["Aarav","Meera","Kabir"];
 function p2pCleanName(n){ return String(n||"").trim().slice(0,14) || "Guest"; }
+/* Social: exactly 20 emotes + 20 fast-chat templates. */
+const KB_EMOTES=["😀","😂","😎","🤔","😱","😭","😡","🥳","👏","👍","👎","🔥","💯","❤️","💔","♠","👑","🎉","🙏","😜"];
+const KB_QUICK_CHATS=["Good luck! 🍀","Nice move! 👏","Kali Begam aa gayi! ♠","Dil tod diya 💔","Arre yaar! 😅","Well played!","Oops! 🙈","Come on! 🔥","No mercy! 😈","Sorry bhai 🙏","Ha ha ha 😂","Kya baat hai! 🎉","Danger! ⚠️","My turn 😎","Wait wait ✋","Great game!","Lucky! 🍀","Oh no! 😱","Champion! 👑","Rematch? 🔁"];
+function kbSanitizeChat(t){ return String(t||"").replace(/[\u0000-\u001f\u007f]/g," ")
+  .replace(/\s+/g," ").trim().slice(0,120); }
+function kbSocialValid(kind,payload){
+  if(kind==="emote") return Number.isInteger(payload)&&payload>=0&&payload<KB_EMOTES.length;
+  if(kind==="chat") return kbSanitizeChat(payload).length>0;
+  return false;
+}
 /* ================= FAIR DEAL (commit-reveal, mental-poker-lite) =================
    Before each round every human peer commits SHA-256(secret seed); reveals go
    only to the host. Combined seed deterministically shuffles the deck, so the
@@ -1100,7 +1175,7 @@ function verifyRoundAudit(audit){
     if(!card){ problems.push("move "+(idx+1)+" card was not in seat "+(m.seat+1)+"'s hand"); return; }
     const trickNumber=Math.floor(idx/4)+1;
     const legal=legalMoves(remaining[m.seat],trick,{heartsBroken,trickNumber,safeT1:audit.safeT1});
-    if(!legal.some(c=>c.id===m.cardId)) problems.push("move "+(idx+1)+" was illegal (follow-suit/hearts/Safe-T1)");
+    if(!legal.some(c=>c.id===m.cardId)) problems.push("move "+(idx+1)+" was illegal (follow-suit)");
     remaining[m.seat]=remaining[m.seat].filter(c=>c.id!==m.cardId);
     const ledSuit=trick.length?trick[0].card.suit:null;
     trick.push({seat:m.seat,card});
@@ -1168,7 +1243,7 @@ class HostRoom{
   constructor(opts){
     opts = opts||{};
     this.hostName = p2pCleanName(opts.hostName||"Host");
-    this.safeT1 = opts.safeT1!==false;
+    this.safeT1 = false; // Safe Trick 1 removed: any card may lead trick 1
     this.publicRoom = !!opts.publicRoom;
     this.schedule = opts.schedule || ((fn,ms)=>setTimeout(fn,ms));
     this.onChange = opts.onChange || (()=>{});
@@ -1184,6 +1259,7 @@ class HostRoom{
     this.queenPlayed=false; this.lastWinner=-1; this.sweepWinner=-1; this.pendingWinner=-1;
     this.dealing=false; this.lastResults=null; this.gameOver=false; this.seq=0;
     this.fair=null; this.audit=null; this.prevScores=[0,0,0,0]; this.fairTimeoutSecs=opts.fairTimeoutSecs||10;
+    this.matchStartedAt=0; this.matchEndedAt=0; this.nowFn=opts.nowFn||(()=>Date.now());
   }
   emit(){ this.seq++; this.onChange(this); }
   humanCount(){ return this.seats.filter(s=>s.type==="human"&&s.connected).length; }
@@ -1233,6 +1309,7 @@ class HostRoom{
     this.seats.forEach((s,i)=>{ if(s.type==="open")
       this.seats[i]={name:P2P_BOT_NAMES[i-1]||("Bot "+i),type:"ai",connected:false}; });
     this.started=true; this.scores=[0,0,0,0]; this.history=[]; this.round=0;
+    this.matchStartedAt=0; this.matchEndedAt=0;
     this.startRound(); return true;
   }
   startRound(){
@@ -1308,9 +1385,10 @@ class HostRoom{
     this.fair.phase="dealt";
     this.leader=this.hands.findIndex(h=>h.some(c=>c.suit==="clubs"&&c.rank===2));
     this.turn=this.leader; this.phase="dealing"; this.dealing=true;
+    if(this.round===1&&!this.matchStartedAt) this.matchStartedAt=this.nowFn();
     this.emit();
     this.schedule(()=>{ if(this.phase!=="dealing") return;
-      this.phase="playing"; this.dealing=false; this.emit(); this.maybeAI(); },900);
+      this.phase="playing"; this.dealing=false; this.emit(); this.maybeAI(); this.maybeAutoLast(); },450);
   }
   fairPublic(){
     if(!this.fair) return null;
@@ -1344,12 +1422,30 @@ class HostRoom{
     this.trick.push({seat,card});
     if(card.suit==="hearts" && (this.trick.length===1||ledSuit!=="hearts")) this.heartsBroken=true;
     if(isQueenSpades(card)) this.queenPlayed=true;
-    if(this.trick.length<4){ this.turn=(seat+1)%4; this.phase="playing"; this.emit(); this.maybeAI(); }
+    if(this.trick.length<4){ this.turn=(seat+1)%4; this.phase="playing"; this.emit(); this.maybeAI(); this.maybeAutoLast(); }
     else { this.phase="resolving"; this.emit();
-      this.schedule(()=>{ if(this.phase==="resolving") this.resolveTrick(); },1700); }
+      this.schedule(()=>{ if(this.phase==="resolving") this.resolveTrick(); },850); }
+  }
+  /* Last card of the round (trick 13) auto-plays for every seat — human,
+     guest and bot — after a short beat. Host-authoritative, move-logged. */
+  maybeAutoLast(){
+    if(this.phase!=="playing") return false;
+    const seat=this.turn;
+    if(!this.hands[seat]||this.hands[seat].length!==1) return false;
+    const round=this.round, cardId=this.hands[seat][0].id;
+    const key="last:"+round+":"+seat+":"+cardId;
+    if(this._autoLastPending===key) return true;
+    this._autoLastPending=key;
+    this.schedule(()=>{ if(this._autoLastPending===key) this._autoLastPending=null;
+      if(this.phase!=="playing"||this.round!==round||this.turn!==seat) return;
+      const card=this.hands[seat].find(c=>c.id===cardId);
+      if(card&&this.hands[seat].length===1) this.applyPlay(seat,card);
+    },300);
+    return true;
   }
   maybeAI(){
     if(this.phase!=="playing") return;
+    if(this.maybeAutoLast()) return;
     const seat=this.turn;
     if(this.seats[seat].type!=="ai") return;
     const round=this.round;
@@ -1363,7 +1459,7 @@ class HostRoom{
         {...this.ctx(),queenPlayed:this.queenPlayed,myTricks:this.tricksWon[seat]});
       if(!card) return;
       this.applyPlay(seat,card);
-    },980+Math.floor(this.rng()*320));
+    },260+Math.floor(this.rng()*90));
   }
   resolveTrick(){
     const winner=trickWinnerSeat(this.trick);
@@ -1376,8 +1472,8 @@ class HostRoom{
       this.trick=[]; this.sweepWinner=-1;
       if(this.trickNumber>=13){ this.endRound(); return; }
       this.trickNumber++; this.leader=winner; this.turn=winner; this.phase="playing";
-      this.emit(); this.maybeAI();
-    },600);
+      this.emit(); this.maybeAI(); this.maybeAutoLast();
+    },320);
   }
   endRound(){
     this.phase="roundover";
@@ -1385,6 +1481,7 @@ class HostRoom{
     results.forEach((r,i)=>this.scores[i]+=r.delta);
     this.history.push({round:this.round,deltas:results.map(r=>r.delta),totals:this.scores.slice()});
     this.gameOver=this.scores.some(s=>s>=100);
+    if(this.gameOver&&!this.matchEndedAt) this.matchEndedAt=this.nowFn();
     this.lastResults=results;
     if(this.fair) this.audit={round:this.round,seeds:this.fair.seeds.slice(),
       commitments:this.fair.commitments.slice(),seedSources:this.fair.sources.slice(),
@@ -1396,7 +1493,7 @@ class HostRoom{
   }
   nextRound(){
     if(this.phase!=="roundover") return false;
-    if(this.gameOver){ this.scores=[0,0,0,0]; this.history=[]; this.round=0; }
+    if(this.gameOver){ this.scores=[0,0,0,0]; this.history=[]; this.round=0; this.matchStartedAt=0; this.matchEndedAt=0; }
     this.startRound(); return true;
   }
   snapshotFor(seat){
@@ -1410,6 +1507,7 @@ class HostRoom{
         sweepWinner:this.sweepWinner,dealing:this.dealing,gameOver:this.gameOver,
         lastResults:this.lastResults,handCounts:this.hands.map(h=>h.length),
         fair:this.fairPublic(),audit:this.phase==="roundover"?this.audit:null,
+        matchStartedAt:this.matchStartedAt,matchEndedAt:this.matchEndedAt,serverNow:this.nowFn(),
         ownHand:this.hands[seat].slice()}};
   }
 }
@@ -1428,6 +1526,8 @@ if(typeof module!=="undefined" && module.exports){
   module.exports.fairRandomSeed=fairRandomSeed; module.exports.encodeManualCode=encodeManualCode;
   module.exports.decodeManualCode=decodeManualCode;
   module.exports.P2P_PROTOCOL_VERSION=P2P_PROTOCOL_VERSION;
+  module.exports.KB_EMOTES=KB_EMOTES; module.exports.KB_QUICK_CHATS=KB_QUICK_CHATS;
+  module.exports.kbSanitizeChat=kbSanitizeChat; module.exports.kbSocialValid=kbSocialValid;
 }
 // === P2P CORE END ===
 
@@ -1435,7 +1535,7 @@ if(typeof module!=="undefined" && module.exports){
 const $ = id => document.getElementById(id);
 const AVATAR_COLORS = ["#8a4d22","#31567d","#6d2f4e","#2f6d4e"];
 const DEFAULT_NAMES = ["You","Aarav","Meera","Kabir"];
-let settings = {mode:"solo",safeT1:true,oneTap:true,sound:true,vibrate:true};
+let settings = {mode:"solo",safeT1:false,oneTap:true,sound:true,vibrate:true};
 let seatConfig = DEFAULT_NAMES.map((n,i)=>({name:n,type:i===0?"human":"ai"}));
 let G = null;            // game state
 let flowToken = 0;       // invalidates stale timers
@@ -1451,9 +1551,25 @@ let bonusSeats = new Set();
 function newMatch(){
   G = {round:0,scores:[0,0,0,0],history:[],hands:[[],[],[],[]],trick:[],turn:0,leader:0,
        heartsBroken:false,trickNumber:1,wonCards:[[],[],[],[]],tricksWon:[0,0,0,0],
-       roundTaken:[0,0,0,0],queenPlayed:false,phase:"idle",lastWinner:-1};
+       roundTaken:[0,0,0,0],queenPlayed:false,phase:"idle",lastWinner:-1,
+       matchStartedAt:0,matchEndedAt:0,clockOffset:0};
 }
 newMatch();
+/* Match timer: mm:ss from first deal, host timestamp shared in snapshots. */
+function fmtMatchTime(ms){
+  const t=Math.max(0,Math.floor((ms||0)/1000));
+  return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+}
+function matchElapsedMs(now){
+  if(!G||!G.matchStartedAt) return 0;
+  const end=G.matchEndedAt||((now||Date.now())+(G.clockOffset||0));
+  return Math.max(0,end-G.matchStartedAt);
+}
+function paintTimer(){
+  const el=document.getElementById("timerPill"); if(!el) return;
+  el.textContent="⏱ "+fmtMatchTime(matchElapsedMs());
+}
+setInterval(paintTimer,500);
 
 /* ---------- Sound (WebAudio procedural) ---------- */
 let audioCtx=null;
@@ -1581,13 +1697,14 @@ function fanHTML(count,vertical){
   const n=Math.min(count,13); let h="";
   for(let i=0;i<n;i++){
     const rot=(i-(n-1)/2)*5;
-    h+=`<div class="back" style="--rot:${rot}deg;transform:rotate(${rot}deg);animation-delay:${i*26}ms"><span class="medallion">♠</span></div>`;
+    h+=`<div class="back" style="--rot:${rot}deg;transform:rotate(${rot}deg);animation-delay:${i*14}ms"><span class="medallion">♠</span></div>`;
   }
   return `<div class="fan${dealing?" dealing":""}">${h}<span class="deckcount">${count}</span></div>`;
 }
 function render(){
   const bottom=bottomSeat();
   $("roundPill").textContent = `${Math.max(G.round,1)} · ${25-G.roundTaken.reduce((a,b)=>a+b,0)}`;
+  paintTimer();
   // Seats (non-bottom)
   let seatsHTML="";
   for(let s=0;s<4;s++){
@@ -1629,7 +1746,7 @@ function render(){
     if(selectedCardId===c.id) cls+=" selected";
     if(dealing) cls+=" dealin";
     else if(hand.length<prevHandCount) cls+=" refan";
-    return cardHTML(c,{fontSize:21,cls,attrs:`data-card="${c.id}" style="animation-delay:${dealing?i*26:(cls.includes("refan")?i*18:0)}ms"`});
+    return cardHTML(c,{fontSize:21,cls,attrs:`data-card="${c.id}" style="animation-delay:${dealing?i*14:(cls.includes("refan")?i*18:0)}ms"`});
   }).join("");
   if(handHTML!==_sigHand){_sigHand=handHTML;$("hand").innerHTML=handHTML;
     document.querySelectorAll("#hand .card").forEach(el=>{
@@ -1664,6 +1781,7 @@ function ctx(){ return {heartsBroken:G.heartsBroken,trickNumber:G.trickNumber,sa
 
 /* ---------- Game flow ---------- */
 function startMatch(){
+  if(typeof clearSocial==="function") clearSocial();
   flowToken++; newMatch(); lastHumanSeat=-1; shieldFor=-1; selectedCardId=null;
   startRound();
 }
@@ -1676,10 +1794,11 @@ function startRound(){
   G.queenPlayed=false; G.phase="playing"; selectedCardId=null; bonusSeats=new Set();
   G.leader=G.hands.findIndex(h=>h.some(c=>c.suit==="clubs"&&c.rank===2));
   G.turn=G.leader;
+  if(G.round===1&&!G.matchStartedAt){ G.matchStartedAt=Date.now(); G.matchEndedAt=0; G.clockOffset=0; }
   dealing=true; sfx.deal(); buzz([12,40,12,40,12]);
   render();
   const tok=flowToken;
-  setTimeout(()=>{ if(tok!==flowToken) return; dealing=false; render(); advance(); }, 13*26+520);
+  setTimeout(()=>{ if(tok!==flowToken) return; dealing=false; render(); advance(); }, 13*18+260);
 }
 function humanCount(){ return seatConfig.filter(s=>s.type==="human").length; }
 function advance(){
@@ -1692,7 +1811,14 @@ function advance(){
     setTimeout(()=>{ if(tok!==flowToken||G.phase!=="playing"||G.turn!==seat) return;
       const card=aiChoose(G.hands[seat],G.trick,{...ctx(),queenPlayed:G.queenPlayed,myTricks:G.tricksWon[seat]});
       playCard(seat,card);
-    }, 980+Math.random()*320);
+    }, 260+Math.random()*90);
+  } else if(G.hands[seat].length===1){
+    // Last card auto-plays — no tap needed.
+    shieldFor=-1; lastHumanSeat=seat; render();
+    const tok2=flowToken, cardId=G.hands[seat][0].id;
+    setTimeout(()=>{ if(tok2!==flowToken||G.phase!=="playing"||G.turn!==seat) return;
+      const c=G.hands[seat].find(x=>x.id===cardId);
+      if(c&&G.hands[seat].length===1) playCard(seat,c); },300);
   } else {
     if(settings.mode==="pass" && humanCount()>1 && lastHumanSeat!==seat){
       shieldFor=seat; showShield(seat); render();
@@ -1753,15 +1879,16 @@ function playCard(seat,card){
   const tok=flowToken;
   if(G.trick.length<4){
     G.turn=(seat+1)%4; render();
-    setTimeout(()=>{ if(tok===flowToken) advance(); },330);
+    advance(); // instant: no artificial wait between turns
   } else {
     G.phase="resolving"; render();
-    setTimeout(()=>{ if(tok===flowToken) resolveTrick(); },1700); // 700ms+ read pause after flight
+    setTimeout(()=>{ if(tok===flowToken) resolveTrick(); },850); // short read pause, cards stay visible
   }
 }
 function resolveTrick(){
   const winner=trickWinnerSeat(G.trick);
   const pts=G.trick.reduce((s,p)=>s+cardPoints(p.card),0);
+  if(pts>=12 && typeof botReact==="function") botReact(winner);
   G.wonCards[winner].push(...G.trick.map(p=>p.card));
   G.tricksWon[winner]++; G.roundTaken[winner]+=pts; G.lastWinner=winner;
   const pos=displayPos(winner);
@@ -1775,7 +1902,7 @@ function resolveTrick(){
     if(G.trickNumber>=13){ endRound(); return; }
     G.trickNumber++; G.leader=winner; G.turn=winner; G.phase="playing";
     render(); advance();
-  },580);
+  },320);
 }
 function endRound(){
   G.phase="roundover";
@@ -1784,6 +1911,7 @@ function endRound(){
   results.forEach((r,i)=>G.scores[i]+=r.delta);
   G.history.push({round:G.round,deltas:results.map(r=>r.delta),totals:G.scores.slice()});
   const gameOver=G.scores.some(s=>s>=100);
+  if(gameOver&&!G.matchEndedAt) G.matchEndedAt=Date.now()+(G.clockOffset||0);
   if(results.some((r,i)=>r.zeroBonus<0 && seatConfig[i].type==="human")){ sfx.bonus(); buzz([30,60,30,60,60]); }
   showScorecard(results,gameOver);
   render();
@@ -1845,7 +1973,7 @@ $("soundBtn").addEventListener("click",()=>{ settings.sound=!settings.sound; if(
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.close).classList.remove("show")));
 
 /* ---------- Lobby ---------- */
-const TOGGLES=[["safeT1","🛡 Safe Trick 1"],["oneTap","👆 1-Tap Play"],["sound","🔊 Sound"],["vibrate","📳 Vibration"]];
+const TOGGLES=[["oneTap","👆 1-Tap Play"],["sound","🔊 Sound"],["vibrate","📳 Vibration"]];
 function renderLobby(){
   document.querySelectorAll(".modebtn").forEach(b=>b.classList.toggle("sel",b.dataset.mode===settings.mode));
   const online = settings.mode==="p2p"||settings.mode==="quick";
@@ -2064,6 +2192,47 @@ const NET = {
 };
 storeSet("kb-p2p-token", NET.token);
 NET.deviceId=KB_DEVICE_ID;
+NET.exited=false; NET.sessionGen=0;
+function kbStripRoomParam(){
+  try{ const u=new URL(location.href);
+    if(u.searchParams.has("room")){ u.searchParams.delete("room");
+      history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||"")); }
+  }catch(e){}
+}
+function kbUserStart(){ // explicit tap = fresh intent, clears exited flag
+  NET.exited=false;
+  try{ sessionStorage.removeItem("kb-exited"); sessionStorage.removeItem("kb-exited-room"); }catch(e){}
+}
+function kbSessionAlive(gen){ return !NET.exited && gen===NET.sessionGen; }
+function exitToHome(){
+  if(typeof clearSocial==="function") clearSocial();
+  const exitedRoom=NET.code||"";
+  NET.exited=true; NET.sessionGen++; flowToken++;
+  try{ sessionStorage.setItem("kb-exited","1");
+       if(exitedRoom) sessionStorage.setItem("kb-exited-room",exitedRoom);
+       ["kb-session","kb-room","kb-quick","kb-last-room"].forEach(k=>{
+         sessionStorage.removeItem(k); try{localStorage.removeItem(k);}catch(e){} });
+  }catch(e){}
+  if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"leave"});
+  if(typeof voiceLeave==="function") voiceLeave(true);
+  cleanupNET(true);
+  // Rotate session token so an exited session cannot silently reclaim.
+  NET.token="t"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  storeSet("kb-p2p-token",NET.token);
+  NET.status=""; NET.joinStatusCb=null; NET.prevTrickIds=""; NET.fairSeed=""; NET.fairRound=-1;
+  try{ waJoinCode=""; }catch(e){}
+  ["homeCode","panelCode","p2pCode"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+  kbStripRoomParam();
+  kbReleaseTabLock();
+  p2pStatus("");
+  $("manualPanel").classList.remove("show");
+  $("waJoinOverlay").classList.remove("show");
+  $("scoreOverlay").classList.remove("show");
+  settings.mode="solo";
+  newMatch(); G.hands=dealHands(); G.round=1; G.phase="idle";
+  renderLobby(); render(); paintTimer();
+  $("lobbyOverlay").classList.add("show");
+}
 window.__kbTabActiveCheck=()=>!!(NET.role||NET.peer||NET.hostConn||NET.tryRoom);
 
 let toastTimer=null;
@@ -2182,7 +2351,7 @@ function cleanupNET(keepStatus){
   try{ if(NET.manualPendingPc) NET.manualPendingPc.close(); }catch(e){}
   NET.manualPcs=[]; NET.manualPendingPc=null; NET.diag=""; updateDiag();
   NET.role=null; NET.peer=null; NET.room=null; NET.conns=new Map(); NET.hostConn=null;
-  NET.started=false; NET.code=""; NET.publicSlot=0; NET.mySeat=0; NET.reconnecting=false;
+  NET.started=false; NET.code=""; NET.publicSlot=0; NET.mySeat=0; NET.reconnecting=false; NET.countdownLeft=0; NET.lastPong=0;
   if(!keepStatus) NET.status="";
   p2pStatus(NET.status); updateP2PPanel();
 }
@@ -2200,7 +2369,9 @@ function applySnapshot(snap){
      trick:st.trick,turn:st.turn,leader:st.leader,heartsBroken:st.heartsBroken,
      trickNumber:st.trickNumber,wonCards:[[],[],[],[]],tricksWon:st.tricksWon,
      roundTaken:st.roundTaken,queenPlayed:st.queenPlayed,phase:st.phase,
-     lastWinner:st.lastWinner};
+     lastWinner:st.lastWinner,
+     matchStartedAt:st.matchStartedAt||0,matchEndedAt:st.matchEndedAt||0,
+     clockOffset:st.serverNow?(st.serverNow-Date.now()):0};
   NET.started=snap.started; NET.mySeat=snap.yourSeat;
   if(typeof snap.hostSeat==="number") NET.hostSeat=snap.hostSeat;
   if(snap.started) p2pStatus(""); // clear any lobby banner at game start
@@ -2278,6 +2449,11 @@ function playOnline(card){
     const r=NET.room.play(0,card.id);
     if(!r.ok) toast(r.message||"Illegal move.");
   } else if(NET.role==="guest"){
+    // Optimistic: card flies instantly; host snapshot confirms/corrects.
+    const seat=NET.mySeat;
+    G.hands[seat]=G.hands[seat].filter(c=>c.id!==card.id);
+    if(!G.trick.some(p=>p.seat===seat)) G.trick.push({seat,card});
+    G.turn=(seat+1)%4; render();
     sendToHost({v:P2P_PROTOCOL_VERSION,type:"play",cardId:card.id});
   }
 }
@@ -2339,7 +2515,7 @@ function hostChanged(room){
   if(room.publicRoom && !room.started && room.humanCount()>=4){
     p2pStatus("Table full — starting!");
     clearInterval(NET.countdownTimer);
-    setTimeout(()=>{ if(NET.room===room && !room.started) room.start(); },600);
+    const _g=NET.sessionGen; setTimeout(()=>{ if(kbSessionAlive(_g)&&NET.room===room && !room.started) room.start(); },400);
   }
 }
 function setupGuestConn(conn){
@@ -2368,6 +2544,8 @@ function setupGuestConn(conn){
     } else if(msg.type==="play"){
       const r=NET.room.play(conn._seat,msg.cardId);
       if(!r.ok) conn.send({v:P2P_PROTOCOL_VERSION,type:"rejected",error:r.error,message:r.message});
+    } else if(msg.type==="social"){
+      hostRelaySocial(conn._seat,msg.kind,msg.kind==="emote"?msg.emote:msg.text);
     } else if(msg.type==="voice"){
       NET.room.setVoice(conn._seat,msg.on,msg.muted); hostChanged(NET.room);
     } else if(msg.type==="voicePeer"){
@@ -2390,6 +2568,8 @@ function setupGuestConn(conn){
   conn.on("error",()=>{});
 }
 function createHostRoom(code,publicSlot,attempt){
+  if(NET.exited) return Promise.resolve({ok:false,reason:"exited"});
+  const gen=NET.sessionGen;
   if(!kbAcquireTabLock())
     return kbAcquireTabLockWait(4500).then(ok=>ok?createHostRoom(code,publicSlot,attempt)
       :{ok:false,reason:"other-tab"});
@@ -2404,7 +2584,7 @@ function createHostRoom(code,publicSlot,attempt){
     let settled=false;
     const done=r=>{ if(!settled){ settled=true; resolve(r); } };
     peer.on("open",()=>{
-      if(settled){ try{peer.destroy();}catch(e){} return; }
+      if(settled||!kbSessionAlive(gen)){ try{peer.destroy();}catch(e){} if(!settled) done({ok:false,reason:"exited"}); return; }
       NET.role="host"; NET.mySeat=0; NET.code=code||""; NET.publicSlot=publicSlot||0;
       NET.room=new HostRoom({hostName:name,hostDeviceId:KB_DEVICE_ID,hostPeerId:id,safeT1:settings.safeT1,publicRoom:!!publicSlot,
         onChange:hostChanged});
@@ -2427,6 +2607,7 @@ function createHostRoom(code,publicSlot,attempt){
       done({ok:true});
     });
     peer.on("error",err=>{
+      if(!kbSessionAlive(gen)){ try{peer.destroy();}catch(e){} done({ok:false,reason:"exited"}); return; }
       if(err.type==="unavailable-id"){
         try{peer.destroy();}catch(e){}
         if(publicSlot){ done({ok:false,reason:"slot-taken"}); }
@@ -2443,6 +2624,7 @@ function createHostRoom(code,publicSlot,attempt){
     peer.on("disconnected",()=>{ if(!NET.started) p2pStatus("Room offline — reconnecting…");
       ensureBroker(peer); });
     setTimeout(()=>{ if(settled) return;
+      if(!kbSessionAlive(gen)){ try{peer.destroy();}catch(e){} done({ok:false,reason:"exited"}); return; }
       try{peer.destroy();}catch(e){}
       if(!publicSlot&&code) startFallbackHost(code).then(done);
       else { showManualPanel(joinErrorText("timeout")); done({ok:false,reason:"timeout"}); }
@@ -2450,16 +2632,17 @@ function createHostRoom(code,publicSlot,attempt){
   });
 }
 function startPublicCountdown(){
+  const gen=NET.sessionGen;
   NET.countdownLeft=P2P_CONFIG.publicCountdownSecs;
   clearInterval(NET.countdownTimer);
   NET.countdownTimer=setInterval(()=>{
-    if(!NET.room || NET.room.started){ clearInterval(NET.countdownTimer); return; }
+    if(!kbSessionAlive(gen)||!NET.room || NET.room.started){ clearInterval(NET.countdownTimer); return; }
     NET.countdownLeft--;
     p2pStatus("Public table — starting in "+NET.countdownLeft+"s ("+
       NET.room.humanCount()+"/4 humans, AI fills the rest)");
     if(NET.countdownLeft<=0){
       clearInterval(NET.countdownTimer);
-      if(NET.room && !NET.room.started) NET.room.start();
+      if(kbSessionAlive(gen)&&NET.room && !NET.room.started) NET.room.start();
     }
   },1000);
 }
@@ -2531,6 +2714,8 @@ function joinSequencePlan(publicSlot){
 }
 async function joinRoom(code,publicSlot,timeoutMs,opts){
   opts=opts||{};
+  if(NET.exited) return {ok:false,reason:"exited"};
+  const gen=NET.sessionGen;
   if(webrtcUnavailable()){ showManualPanel(joinErrorText("no-webrtc")); return {ok:false,reason:"no-webrtc"}; }
   if(typeof Peer==="undefined") await loadPeerJsFallback();
   const plan=opts.plan||joinSequencePlan(publicSlot);
@@ -2542,6 +2727,7 @@ async function joinRoom(code,publicSlot,timeoutMs,opts){
          last.reason==="full"||last.reason==="started") break;
       setJoinStatus("Connecting… trying another way");
       last=await trysteroJoin(code,publicSlot,IS_IOS?16000:13000);
+      if(!kbSessionAlive(gen)) return {ok:false,reason:"exited"};
       if(last.ok) return last;
       if(last.reason==="full"||last.reason==="started"||
          last.reason==="same-browser"||last.reason==="other-tab") break;
@@ -2551,13 +2737,15 @@ async function joinRoom(code,publicSlot,timeoutMs,opts){
     setJoinStatus("Connecting… attempt "+peerTries);
     const perAttempt=publicSlot?(timeoutMs||4200):(IS_IOS?10000:Math.min(timeoutMs||9000,9000));
     last=await joinRoomOnce(code,publicSlot,perAttempt);
+    if(!kbSessionAlive(gen)) return {ok:false,reason:"exited"};
     if(last.ok) return last;
     if(last.reason==="other-tab"&&peerTries===1){
       if(await kbAcquireTabLockWait(4500)){ i--; peerTries--; continue; }
       return last;
     }
     if(!isRetryableJoin(last.reason)) break;
-    if(i<plan.length-1) await kbSleep(joinRetryDelay(peerTries,last.reason));
+    if(i<plan.length-1){ await kbSleep(joinRetryDelay(peerTries,last.reason));
+      if(!kbSessionAlive(gen)) return {ok:false,reason:"exited"}; }
   }
   if(!publicSlot&&isRetryableJoin(last.reason)) showManualPanel(joinErrorText(last.reason));
   else if(!publicSlot) p2pStatus(joinErrorText(last.reason));
@@ -2592,6 +2780,9 @@ function handleGuestMessage(msg,ctx){
     else toast(msg.message||"Move rejected by host.");
   } else if(msg.type==="pong"){
     NET.lastPong=Date.now();
+  } else if(msg.type==="social"){
+    if(Number.isInteger(msg.seat)&&msg.seat>=0&&msg.seat<4)
+      showSocial(msg.seat,msg.kind,msg.kind==="emote"?msg.emote:msg.text);
   }
 }
 
@@ -2599,7 +2790,7 @@ function startGuestHeartbeat(code,publicSlot){
   clearInterval(NET.pingTimer);
   NET.pingTimer=setInterval(()=>{
     sendToHost({v:P2P_PROTOCOL_VERSION,type:"ping",t:Date.now()});
-    if(Date.now()-NET.lastPong>16000 && !NET.reconnecting){
+    if(Date.now()-NET.lastPong>16000 && !NET.reconnecting && !NET.exited){
       NET.reconnecting=true;
       p2pStatus("Connection lost — reconnecting…");
       const seat=NET.mySeat;
@@ -2614,20 +2805,24 @@ function startGuestHeartbeat(code,publicSlot){
 
 /* ---------- Quick Match (public slots, no matchmaking server) ---------- */
 async function quickMatch(){
-  if(NET.role) return;
+  if(NET.role||NET.exited) return;
+  const gen=NET.sessionGen;
   settings.mode="quick"; renderLobby();
   p2pStatus("Searching public tables…");
   for(let slot=1;slot<=P2P_CONFIG.publicSlots;slot++){
     const joined=await joinRoom("",slot,4200);
+    if(!kbSessionAlive(gen)) return;
     if(joined.ok){ toast("Joined a public table ⚡"); return; }
     if(joined.reason==="same-browser"||joined.reason==="other-tab"){
       p2pStatus("Already playing in this browser."); return; }
     if(joined.reason==="full"||joined.reason==="started") continue;
     if(joined.reason==="not-found"||joined.reason==="timeout"){
       const hosted=await createHostRoom("",slot,0);
+      if(!kbSessionAlive(gen)) return;
       if(hosted.ok){ toast("You opened a public table — players can quick-match into it ⚡"); return; }
       if(hosted.reason==="slot-taken"){
         const retry=await joinRoom("",slot,4200);
+        if(!kbSessionAlive(gen)) return;
         if(retry.ok) return;
         continue;
       }
@@ -2699,9 +2894,10 @@ async function openTrysteroRoom(code,publicSlot){
 }
 /* Host side: every fallback peer becomes a normal guest connection. */
 async function startTrysteroHost(code,publicSlot){
-  if(NET.tryRoom||NET.role!=="host") return;
+  if(NET.tryRoom||NET.role!=="host"||NET.exited) return;
+  const gen=NET.sessionGen;
   const t=await openTrysteroRoom(code,publicSlot);
-  if(!t||NET.role!=="host"){ if(t) t.leave(); return; }
+  if(!t||NET.role!=="host"||!kbSessionAlive(gen)){ if(t) t.leave(); return; }
   NET.tryRoom=t; NET.trySend=t.send;
   t.onMessage((msg,peerId)=>{
     if(!msg||msg.v!==P2P_PROTOCOL_VERSION) return;
@@ -2726,6 +2922,8 @@ async function startTrysteroHost(code,publicSlot){
 }
 /* Host when PeerJS itself is unreachable: room lives on fallback only. */
 async function startFallbackHost(code){
+  if(NET.exited) return {ok:false,reason:"exited"};
+  const gen=NET.sessionGen;
   cleanupNET(true);
   const name=p2pName();
   NET.role="host"; NET.mySeat=0; NET.code=code; NET.publicSlot=0;
@@ -2736,6 +2934,7 @@ async function startFallbackHost(code){
     NET.conns.forEach(conn=>{ if(conn._lastSeen&&now-conn._lastSeen>22000){ try{conn.close();}catch(e){} } });
   },6000);
   await startTrysteroHost(code,0);
+  if(!kbSessionAlive(gen)){ cleanupNET(true); return {ok:false,reason:"exited"}; }
   if(!NET.tryRoom){ cleanupNET(true); showManualPanel(joinErrorText("network"));
     return {ok:false,reason:"network"}; }
   p2pStatus("Room "+code+" open — share the code!");
@@ -2745,11 +2944,14 @@ async function startFallbackHost(code){
 }
 /* Guest side: hello to every peer; only the host's welcome counts. */
 function trysteroJoin(code,publicSlot,timeoutMs){
+  if(NET.exited) return Promise.resolve({ok:false,reason:"exited"});
   if(!kbAcquireTabLock()) return Promise.resolve({ok:false,reason:"other-tab"});
+  const gen=NET.sessionGen;
   return new Promise(async resolve=>{
     cleanupNET(true);
     const name=p2pName();
     const t=await openTrysteroRoom(code,publicSlot);
+    if(!kbSessionAlive(gen)){ if(t) t.leave(); resolve({ok:false,reason:"exited"}); return; }
     if(!t){ resolve({ok:false,reason:"network"}); return; }
     NET.tryRoom=t; NET.trySend=t.send;
     let settled=false,welcomed=false,hostPeer="";
@@ -2900,12 +3102,12 @@ async function manualAcceptAnswer(){
 
 /* ---------- Panel wiring ---------- */
 $("createRoomBtn").addEventListener("click",async()=>{
-  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  kbUserStart(); ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
   const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
   createHostRoom(code,0,0);
 });
 async function joinByCode(rawCode){
-  ac(); sfx.tap();
+  kbUserStart(); ac(); sfx.tap();
   const code=String(rawCode||"").replace(/\D/g,"").slice(0,4);
   if(code.length!==4){ toast("Enter the 4-digit code 🔑"); p2pStatus("Enter the 4-digit room code first."); return {ok:false,reason:"code"}; }
   ["homeCode","panelCode","p2pCode"].forEach(id=>{ const el=$(id); if(el) el.value=code; });
@@ -2922,21 +3124,14 @@ $("panelJoinBtn").addEventListener("click",()=>joinByCode($("panelCode").value))
   el.addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); });
   el.addEventListener("keydown",e=>{ if(e.key==="Enter") joinByCode(el.value); });
 });
-$("quickMatchBtn").addEventListener("click",()=>{ ac(); sfx.tap(); quickMatch(); });
+$("quickMatchBtn").addEventListener("click",()=>{ kbUserStart(); ac(); sfx.tap(); quickMatch(); });
 $("startOnlineBtn").addEventListener("click",()=>{
   if(NET.role==="host" && NET.room && !NET.room.started){
     clearInterval(NET.countdownTimer); sfx.tap(); NET.started=true; p2pStatus(""); NET.room.start();
     $("lobbyOverlay").classList.remove("show");
   }
 });
-$("leaveOnlineBtn").addEventListener("click",()=>{ if(typeof voiceLeave==="function") voiceLeave(true); kbReleaseTabLock();
-  if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"leave"});
-  cleanupNET(true);
-  NET.status=""; p2pStatus("");
-  $("manualPanel").classList.remove("show");
-  settings.mode="solo";
-  renderLobby();
-});
+$("leaveOnlineBtn").addEventListener("click",()=>{ sfx.tap(); exitToHome(); });
 $("copyInviteBtn").addEventListener("click",async()=>{
   const text=waInviteText();
   try{ await navigator.clipboard.writeText(text); toast("Invite copied 📋 — paste it in your WhatsApp group"); }
@@ -2965,6 +3160,130 @@ $("manualCopyBtn").addEventListener("click",async()=>{
   catch(e){ $("manualCode").select(); toast("Select and copy the invite text manually."); }
 });
 
+
+
+/* ================= SOCIAL: 20 emotes + fast chat + free chat =================
+   Host relays guest emotes/chat to everyone over whichever transport the
+   guest used (PeerJS / Trystero / manual all funnel through setupGuestConn
+   + sendToHost). Bots mode is local, with occasional bot reactions. */
+const SOCIAL={history:[],unread:0,lastEmote:0,lastChat:0,tab:"emotes",_relayAt:{}};
+function socialMySeat(){ return (typeof NET!=="undefined"&&NET.role)?NET.mySeat:bottomSeat(); }
+function socialSeatName(seat){ return (seatConfig[seat]&&seatConfig[seat].name)||"Player"; }
+function socialPos(seat){
+  const av=$("avatar-"+seat), table=$("table");
+  if(av&&table){ const a=av.getBoundingClientRect(),t=table.getBoundingClientRect();
+    if(a.width) return {x:a.left-t.left+a.width/2,y:a.top-t.top+a.height/2}; }
+  const pos=displayPos(seat);
+  return {x:innerWidth*(pos==="west"?.14:pos==="east"?.86:.5),
+          y:innerHeight*(pos==="north"?.16:pos==="south"?.82:.45)};
+}
+function showSocial(seat,kind,payload){
+  if(!kbSocialValid(kind,payload)) return;
+  const layer=$("socialLayer"); if(!layer) return;
+  const p=socialPos(seat), el=document.createElement("div");
+  if(kind==="emote"){
+    el.className="emoteFloat";
+    el.innerHTML=`<span class="em">${KB_EMOTES[payload]}</span><span class="nm">${escapeHTML(socialSeatName(seat))}</span>`;
+    sfx.tap();
+  }else{
+    const text=kbSanitizeChat(payload);
+    el.className="chatBubble"; el.textContent=text;
+    SOCIAL.history.push({seat,name:socialSeatName(seat),text});
+    if(SOCIAL.history.length>60) SOCIAL.history.shift();
+    renderChatHistory();
+    const panelOpen=$("socialPanel").classList.contains("show")&&SOCIAL.tab==="chat";
+    if(!panelOpen&&seat!==socialMySeat()){ SOCIAL.unread++; }
+    $("chatDot").classList.toggle("show",SOCIAL.unread>0);
+  }
+  el.style.left=p.x+"px"; el.style.top=p.y+"px";
+  layer.appendChild(el);
+  setTimeout(()=>{ try{el.remove();}catch(e){} },kind==="emote"?2150:3450);
+}
+function renderChatHistory(){
+  const box=$("chatHistory"); if(!box) return;
+  if(!SOCIAL.history.length){ box.innerHTML=`<div class="empty">No messages yet — say hi! 👋</div>`; return; }
+  const mine=socialMySeat();
+  box.innerHTML=SOCIAL.history.map(m=>
+    `<div class="msg${m.seat===mine?" mine":""}"><b>${escapeHTML(m.name)}:</b> ${escapeHTML(m.text)}</div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+/* Host: validate + rate-limit + relay to all guests, show locally. */
+function hostRelaySocial(seat,kind,payload){
+  if(!Number.isInteger(seat)||seat<0||seat>3||!kbSocialValid(kind,payload)) return false;
+  const now=Date.now(), key=seat+":"+kind;
+  if(now-(SOCIAL._relayAt[key]||0)<(kind==="emote"?800:500)) return false;
+  SOCIAL._relayAt[key]=now;
+  const msg={v:P2P_PROTOCOL_VERSION,type:"social",seat,kind,
+    ...(kind==="emote"?{emote:payload}:{text:kbSanitizeChat(payload)})};
+  NET.conns.forEach(conn=>{ if(conn.open) conn.send(msg); });
+  showSocial(seat,kind,payload);
+  return true;
+}
+function sendSocial(kind,payload){
+  if(!kbSocialValid(kind,payload)) return;
+  const now=Date.now();
+  if(kind==="emote"){ if(now-SOCIAL.lastEmote<800) return; SOCIAL.lastEmote=now; }
+  else { if(now-SOCIAL.lastChat<500) return; SOCIAL.lastChat=now; payload=kbSanitizeChat(payload); }
+  if(typeof NET!=="undefined"&&NET.role==="host"){ hostRelaySocial(0,kind,payload); }
+  else if(typeof NET!=="undefined"&&NET.role==="guest"){
+    sendToHost({v:P2P_PROTOCOL_VERSION,type:"social",kind,
+      ...(kind==="emote"?{emote:payload}:{text:payload})});
+    // Host relays back to everyone incl. sender — no local echo (no doubles).
+  } else {
+    showSocial(socialMySeat(),kind,payload);
+    if(kind==="chat") botChatReply();
+  }
+}
+/* Bots mode flavour: occasional template reply / emote reaction. */
+function botSeats(){ return seatConfig.map((s,i)=>i).filter(i=>seatConfig[i].type==="ai"); }
+function botChatReply(){
+  if(typeof NET!=="undefined"&&NET.role) return;
+  const bots=botSeats(); if(!bots.length||Math.random()>0.45) return;
+  const seat=bots[Math.floor(Math.random()*bots.length)];
+  setTimeout(()=>{ if(!(typeof NET!=="undefined"&&NET.role))
+    showSocial(seat,"chat",KB_QUICK_CHATS[Math.floor(Math.random()*KB_QUICK_CHATS.length)]); },
+    800+Math.random()*700);
+}
+function botReact(winnerSeat){
+  if(typeof NET!=="undefined"&&NET.role) return;
+  const bots=botSeats(); if(!bots.length||Math.random()>0.6) return;
+  const seat=bots.includes(winnerSeat)?winnerSeat:bots[Math.floor(Math.random()*bots.length)];
+  const emote=seat===winnerSeat?4:7; // 😱 took Kali Begam / 🥳 someone else did
+  setTimeout(()=>{ if(!(typeof NET!=="undefined"&&NET.role)) showSocial(seat,"emote",emote); },500);
+}
+function openSocial(tab){
+  SOCIAL.tab=tab;
+  $("socialPanel").classList.add("show");
+  $("tabEmotes").classList.toggle("sel",tab==="emotes");
+  $("tabChat").classList.toggle("sel",tab==="chat");
+  $("emoteGrid").style.display=tab==="emotes"?"grid":"none";
+  $("chatPane").classList.toggle("show",tab==="chat");
+  if(tab==="chat"){ SOCIAL.unread=0; $("chatDot").classList.remove("show"); renderChatHistory(); }
+  sfx.tap();
+}
+function closeSocial(){ $("socialPanel").classList.remove("show"); }
+function clearSocial(){ SOCIAL.history=[]; SOCIAL.unread=0; SOCIAL._relayAt={};
+  const d=$("chatDot"); if(d) d.classList.remove("show");
+  const l=$("socialLayer"); if(l) l.innerHTML=""; closeSocial(); renderChatHistory(); }
+(function initSocial(){
+  const grid=$("emoteGrid"), quick=$("quickChats");
+  if(!grid||!quick) return;
+  grid.innerHTML=KB_EMOTES.map((e,i)=>`<button data-emote="${i}" aria-label="Emote ${e}">${e}</button>`).join("");
+  grid.querySelectorAll("[data-emote]").forEach(b=>b.addEventListener("click",()=>{
+    sendSocial("emote",+b.dataset.emote); }));
+  quick.innerHTML=KB_QUICK_CHATS.map((t,i)=>`<button data-quick="${i}">${escapeHTML(t)}</button>`).join("");
+  quick.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{
+    sendSocial("chat",KB_QUICK_CHATS[+b.dataset.quick]); }));
+  $("emoteBtn").addEventListener("click",()=>openSocial("emotes"));
+  $("chatBtn").addEventListener("click",()=>openSocial("chat"));
+  $("tabEmotes").addEventListener("click",()=>openSocial("emotes"));
+  $("tabChat").addEventListener("click",()=>openSocial("chat"));
+  $("socialClose").addEventListener("click",closeSocial);
+  const send=()=>{ const inp=$("chatInput"), text=kbSanitizeChat(inp.value);
+    if(!text) return; inp.value=""; sendSocial("chat",text); };
+  $("chatSend").addEventListener("click",send);
+  $("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+})();
 
 /* ================= REALTIME VOICE CHAT (PeerJS media mesh) =================
    Mic OFF by default. Tap mic = join voice (mic live); tap again = mute;
@@ -3171,7 +3490,7 @@ $("waModeBtn").addEventListener("click",()=>{
   $("createWaBtn").scrollIntoView({behavior:"smooth",block:"center"});
 });
 $("createWaBtn").addEventListener("click",async()=>{
-  ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
+  kbUserStart(); ac(); sfx.tap(); settings.mode="p2p"; renderLobby();
   const code=String(Math.floor(Math.random()*10000)).padStart(4,"0");
   p2pStatus("Creating room…");
   const r=await createHostRoom(code,0,0);
@@ -3268,7 +3587,7 @@ document.addEventListener("visibilitychange",()=>{
     requestWakeLock();
     if(NET.role==="guest" && NET.started){
       sendToHost({v:P2P_PROTOCOL_VERSION,type:"ping",t:Date.now()});
-      if(Date.now()-NET.lastPong>16000 && !NET.reconnecting && NET.code){
+      if(Date.now()-NET.lastPong>16000 && !NET.reconnecting && NET.code && !NET.exited){
         NET.reconnecting=true; p2pStatus("Back from WhatsApp — reconnecting to your seat…");
         joinRoom(NET.code,0,9000).then(r=>{
           NET.reconnecting=false;
@@ -3285,6 +3604,7 @@ document.addEventListener("pointerdown",()=>requestWakeLock(),{once:true});
 /* ----- One-tap join screen for group invite links ----- */
 let waJoinCode="";
 async function waAttemptJoin(){
+  kbUserStart();
   const name=($("waJoinName").value||"").trim().slice(0,14);
   if(!name){ $("waJoinStatus").textContent="Enter your name first 🙂"; $("waJoinName").focus(); return; }
   $("p2pName").value=name; storeSet("kb-p2p-name",name);
@@ -3308,7 +3628,7 @@ $("waJoinBtn").addEventListener("click",()=>{ ac(); sfx.tap(); waAttemptJoin(); 
 $("waRetryBtn").addEventListener("click",()=>{ ac(); sfx.tap(); waAttemptJoin(); });
 $("waJoinName").addEventListener("keydown",e=>{ if(e.key==="Enter") waAttemptJoin(); });
 $("waCreateOwnBtn").addEventListener("click",()=>{
-  ac(); sfx.tap();
+  kbUserStart(); ac(); sfx.tap();
   const name=($("waJoinName").value||"").trim().slice(0,14);
   if(name){ $("p2pName").value=name; storeSet("kb-p2p-name",name); }
   $("waJoinOverlay").classList.remove("show");
@@ -3320,7 +3640,11 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
   if(saved){ $("p2pName").value=saved; $("waJoinName").value=saved; }
   const params=new URLSearchParams(location.search);
   const room=(params.get("room")||"").replace(/\D/g,"").slice(0,4);
-  if(room.length===4){
+  let exitedRoom=""; try{ exitedRoom=sessionStorage.getItem("kb-exited-room")||""; }catch(e){}
+  if(room.length===4 && exitedRoom && room===exitedRoom){
+    // Same link after Exit: stay home, strip the param, never auto-rejoin.
+    NET.exited=true; kbStripRoomParam();
+  } else if(room.length===4){
     settings.mode="p2p";
     $("p2pCode").value=room;
     waJoinCode=room;
@@ -3343,7 +3667,8 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
   }
   nameInput.addEventListener("input",syncName);
   $("dealBtn").addEventListener("click",()=>{
-    syncName(); settings.mode="solo"; settings.safeT1=true;
+    kbUserStart(); cleanupNET(true);
+    syncName(); settings.mode="solo"; settings.safeT1=false;
     seatConfig.forEach((s,i)=>s.type=i===0?"human":"ai");
   },true);
   $("homeRulesBtn").addEventListener("click",()=>{ sfx.tap(); $("rulesOverlay").classList.add("show"); });
@@ -3351,12 +3676,7 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
   function paintSound(){ soundBtn.textContent=settings.sound?"🔊":"🔇"; }
   paintSound();
   soundBtn.addEventListener("click",()=>{ settings.sound=!settings.sound; paintSound(); if(settings.sound)sfx.tap(); render(); });
-  $("backHomeBtn").addEventListener("click",()=>{
-    if(NET.role==="guest") sendToHost({v:P2P_PROTOCOL_VERSION,type:"leave"});
-    cleanupNET(true); NET.status=""; p2pStatus("");
-    $("manualPanel").classList.remove("show");
-    settings.mode="solo"; renderLobby();
-  });
+  $("backHomeBtn").addEventListener("click",()=>{ exitToHome(); });
   const room=(new URLSearchParams(location.search).get("room")||"").replace(/\D/g,"").slice(0,4);
   if(room.length===4 && !$("waJoinOverlay")){
     $("p2pCode").value=room;
