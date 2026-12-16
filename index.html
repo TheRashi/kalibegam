@@ -6,6 +6,14 @@
 <title>Kali Begam — Play with your WhatsApp group</title>
 <meta name="description" content="Kali Begam card game for your WhatsApp group. Create a room, share the invite in your group, friends tap and play peer-to-peer. Q♠ = 12, every ♥ = 1, reach 100 and you lose!">
 <meta name="theme-color" content="#062117">
+<meta name="monetag" content="5000ebb21629908b5d0103b05d2f185b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kali Begam">
 <meta property="og:type" content="website">
 <meta property="og:title" content="♠ Kali Begam — WhatsApp Group Card Game">
 <meta property="og:description" content="Tap to join the room and play with the group. Dodge the Queen (Q♠ = 12), duck the Lal Pan (♥ = 1). No install, peer-to-peer.">
@@ -1077,6 +1085,7 @@
         <div class="homeIcons">
           <button id="homeRulesBtn" aria-label="Rules" title="Rules">📖</button>
           <button id="homeSoundBtn" aria-label="Sound" title="Sound">🔊</button>
+          <button id="homeInstallBtn" aria-label="Install app" title="Install app" hidden>📲</button>
         </div>
         <div id="waBadge" hidden></div>
       </div>
@@ -4115,6 +4124,100 @@ $("waCreateOwnBtn").addEventListener("click",()=>{
 G.hands=dealHands(); G.round=1; G.phase="idle";
 renderLobby(); render();
 $("lobbyOverlay").classList.add("show");
+</script>
+
+<!-- PWA install guide -->
+<div class="overlay" id="installOverlay" style="z-index:90">
+  <div class="sheet" style="max-width:420px">
+    <button class="close" id="installClose" aria-label="Close">✕</button>
+    <div class="sheetpad" style="text-align:center">
+      <img src="icons/icon-192.png" alt="" width="72" height="72" style="border-radius:16px">
+      <h2 style="padding:0">📲 Install Kali Begam</h2>
+      <div id="installSteps" style="text-align:left;font-size:16px;line-height:1.5;margin:12px 4px"></div>
+      <button id="installNowBtn" hidden style="width:100%;min-height:54px;font-size:18px;font-weight:bold;border:none;border-radius:12px;background:#25D366;color:#062117;cursor:pointer">📲 Install</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ---------- PWA: service worker + install ---------- */
+(function(){
+  "use strict";
+  var standalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+  var deferredPrompt = null;
+  var btn = document.getElementById("homeInstallBtn");
+  var overlay = document.getElementById("installOverlay");
+  var steps = document.getElementById("installSteps");
+  var nowBtn = document.getElementById("installNowBtn");
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function paintBtn(){ if(btn) btn.hidden = standalone; }
+  paintBtn();
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferredPrompt = e; paintBtn();
+  });
+  window.addEventListener("appinstalled", function(){
+    standalone = true; deferredPrompt = null; paintBtn();
+    overlay.classList.remove("show");
+  });
+
+  function guideHTML(){
+    if(isIOS) return "<p><b>iPhone / iPad</b></p>"
+      + "<p>1️⃣ Tap <b>Share ⬆️</b> (bottom / top bar)</p>"
+      + "<p>2️⃣ Tap <b>Add to Home Screen</b></p>"
+      + "<p>3️⃣ Tap <b>Add</b> ✅</p>";
+    return "<p><b>Android</b></p>"
+      + "<p>1️⃣ Tap <b>⋮ menu</b> (top right)</p>"
+      + "<p>2️⃣ Tap <b>Install app</b> / <b>Add to Home screen</b></p>"
+      + "<p>3️⃣ Tap <b>Install</b> ✅</p>";
+  }
+
+  if(btn) btn.addEventListener("click", function(){
+    steps.innerHTML = guideHTML();
+    nowBtn.hidden = !deferredPrompt;
+    overlay.classList.add("show");
+  });
+  document.getElementById("installClose").addEventListener("click", function(){
+    overlay.classList.remove("show");
+  });
+  overlay.addEventListener("click", function(e){
+    if(e.target === overlay) overlay.classList.remove("show");
+  });
+  nowBtn.addEventListener("click", function(){
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){
+      deferredPrompt = null; nowBtn.hidden = true;
+    });
+  });
+
+  /* Register SW: https or localhost only; file:// and in-app webviews skip quietly. */
+  if("serviceWorker" in navigator
+     && (location.protocol === "https:"
+         || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").then(function(reg){
+        reg.addEventListener("updatefound", function(){
+          var nw = reg.installing;
+          if(!nw) return;
+          nw.addEventListener("statechange", function(){
+            if(nw.state === "installed" && navigator.serviceWorker.controller){
+              /* New version ready. Refresh only from home screen, never mid-match. */
+              var lobby = document.getElementById("lobbyOverlay");
+              if(lobby && lobby.classList.contains("show")
+                 && typeof toast === "function"){
+                toast("✨ Update ready — refreshing…", 2500);
+                setTimeout(function(){ location.reload(); }, 1200);
+              }
+            }
+          });
+        });
+      }).catch(function(){ /* SW blocked (e.g. WhatsApp webview): game still works */ });
+    });
+  }
+})();
 </script>
 </body>
 </html>
